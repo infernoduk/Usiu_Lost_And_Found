@@ -1,0 +1,70 @@
+<%- include('partials/header', { title: 'Sign In – USIU-Africa CampusFind', page: 'login' }) %>
+
+<div style="background:#FFFFFF;border-bottom:1px solid var(--border-light);padding:2.5rem 0;">
+  <div class="container" style="text-align:center;max-width:560px;">
+    <div style="font-size:0.8rem;color:var(--text-muted);margin-bottom:0.5rem;">
+      <a href="/" style="color:var(--usiu-blue);">Home</a> &rsaquo; <span>Sign In</span>
+    </div>
+    <h1 style="font-family:var(--font-heading);font-size:2.2rem;font-weight:900;color:var(--usiu-blue);margin-bottom:0.3rem;">
+      Sign In to CampusFind
+    </h1>
+    <p style="color:var(--text-muted);font-size:0.95rem;">
+      Access your reported items, manage ownership verification claims, and connect securely.
+    </p>
+  </div>
+</div>
+
+<div class="container" style="padding:3.5rem 1rem 5rem;display:flex;flex-direction:column;align-items:center;">
+
+  <div class="form-box" style="width:100%;max-width:480px;box-shadow:var(--shadow-card);">
+
+    <% if (error) { %>
+      <div style="background:#FDEDEC;border:1.5px solid var(--status-lost);color:var(--status-lost);padding:0.85rem 1.15rem;border-radius:var(--radius-sm);margin-bottom:1.5rem;font-size:0.9rem;font-weight:600;display:flex;align-items:center;gap:0.5rem;">
+        <%- icon('alert', 16) %> <span><%= error %></span>
+      </div>
+    <% } %>
+
+    <% if (typeof success !== 'undefined' && success) { %>
+      <div style="background:#F0FDF4;border:1.5px solid #16A34A;color:#16A34A;padding:0.85rem 1.15rem;border-radius:var(--radius-sm);margin-bottom:1.5rem;font-size:0.9rem;font-weight:600;display:flex;align-items:center;gap:0.5rem;">
+        <%- icon('check', 16) %> <span><%= success %></span>
+      </div>
+    <% } %>
+
+    <form method="POST" action="/login" novalidate>
+      <input type="hidden" name="next" value="<%= typeof next !== 'undefined' ? next : '' %>" />
+      <div class="fg">
+        <label>USIU Email Address</label>
+        <input type="email" name="email" value="<%= email || '' %>" placeholder="e.g. amara.osei@usiu.ac.ke" required autocomplete="email" />
+      </div>
+
+      <div class="fg">
+        <label>Password</label>
+        <input type="password" name="password" placeholder="••••••••" required autocomplete="current-password" />
+      </div>
+
+      <button type="submit" class="btn-filter" style="width:100%;margin-top:1rem;padding:0.85rem;font-size:1rem;display:flex;justify-content:center;">
+        Sign In to Account &rarr;
+      </button>
+
+      <div style="text-align:center;margin-top:1.5rem;font-size:0.88rem;color:var(--text-muted);">
+        Don't have an account yet?
+        <a href="/signup<%= (typeof next !== 'undefined' && next) ? '?next=' + encodeURIComponent(next) : '' %>" style="color:var(--usiu-blue);font-weight:800;text-decoration:underline;">
+          Create a free account
+        </a>
+      </div>
+    </form>
+
+    <!-- Demo Credentials Box -->
+    <div style="background:#F4F6F9;border:1px dashed var(--border-light);border-radius:var(--radius-sm);padding:1rem;margin-top:2rem;font-size:0.82rem;">
+      <strong style="color:var(--usiu-blue);display:flex;align-items:center;gap:0.4rem;margin-bottom:0.35rem;"><%- icon('user', 15) %> Campus Demo Accounts</strong>
+      <div style="color:var(--text-muted);line-height:1.5;">
+        &bull; <strong>Student:</strong> <code>amara.osei@usiu.ac.ke</code> / <code>password123</code><br/>
+        &bull; <strong>Security Admin:</strong> <code>security@usiu.ac.ke</code> / <code>password123</code>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<%- include('partials/footer') %>

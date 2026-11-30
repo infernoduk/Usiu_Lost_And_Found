@@ -1,0 +1,327 @@
+<%- include('partials/header', { title: 'CampusFind – USIU-Africa Lost & Found', page: 'home' }) %>
+
+<!-- ══ FIGMA HERO SECTION ═════════════════════════════════ -->
+<section class="hero-section">
+  <div class="container hero-grid">
+
+    <!-- Left Column: Copy & Actions -->
+    <div class="hero-left">
+      <div class="pill-badge">
+        <span class="pill-dot"></span>
+        Trusted by your campus community &bull; USIU-Africa
+      </div>
+
+      <h1 class="hero-heading">
+        Lost something?
+        <span class="text-blue">Let's find it.</span>
+      </h1>
+
+      <p class="hero-subtitle">
+        CampusFind connects lost belongings with their owners—powered by smart algorithmic matching, campus security custody tracking, and instant notice generation.
+      </p>
+
+      <div class="hero-ctas">
+        <a href="/report?type=lost" class="btn-hero-lost">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          Report Lost Item
+        </a>
+        <a href="/report?type=found" class="btn-hero-found">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+          Report Found Item
+        </a>
+      </div>
+
+      <div class="social-proof">
+        <div class="avatar-group">
+          <div class="avatar-pill av-1">AM</div>
+          <div class="avatar-pill av-2">JK</div>
+          <div class="avatar-pill av-3">SR</div>
+        </div>
+        <div class="proof-text">
+          <strong><%= claimedCount %> items</strong> safely reunited this semester &nbsp;&bull;&nbsp;
+          <span style="color:#0284C7;font-weight:600;"><%= inCustodyCount %> in security custody</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Visual Orbit & Floating Cards -->
+    <div class="hero-visual">
+      <!-- Orbit circles -->
+      <div class="orbit-ring orbit-1"></div>
+      <div class="orbit-ring orbit-2"></div>
+
+      <!-- Center Shield Badge -->
+      <div class="center-shield">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <path d="m9 12 2 2 4-4"/>
+        </svg>
+        <div class="shield-badge-check"><%- icon('check', 14) %></div>
+      </div>
+
+      <!-- Floating Card 1: Top Right (Wallet found) -->
+      <div class="floating-card card-wallet">
+        <div class="fc-icon blue">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="5" width="20" height="14" rx="2"/>
+            <line x1="2" y1="10" x2="22" y2="10"/>
+          </svg>
+        </div>
+        <div>
+          <div class="fc-title">Wallet found</div>
+          <div class="fc-subtitle">Freida Brown Student Center · 12 min ago</div>
+        </div>
+      </div>
+
+      <!-- Floating Card 2: Bottom Left (ID matched) -->
+      <div class="floating-card card-id">
+        <div class="fc-icon green">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="16" rx="2"/>
+            <circle cx="9" cy="10" r="2"/>
+            <line x1="15" y1="8" x2="17" y2="8"/>
+            <line x1="15" y1="12" x2="17" y2="12"/>
+            <line x1="7" y1="16" x2="17" y2="16"/>
+          </svg>
+        </div>
+        <div>
+          <div class="fc-title">Smart Match Found</div>
+          <div class="fc-subtitle">85% similarity detected</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══ FLOATING STATS BAR (Figma elevated card) ════════════ -->
+<div class="container stats-container">
+  <div class="stats-card">
+
+    <div class="stat-col">
+      <div class="stat-icon-wrap red">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/>
+          <line x1="7" y1="7" x2="7.01" y2="7"/>
+        </svg>
+      </div>
+      <div class="stat-info">
+        <div class="stat-number"><%= lostCount %></div>
+        <div class="stat-label">Lost Reports</div>
+      </div>
+      <span class="badge-live">Live</span>
+    </div>
+
+    <div class="stat-col">
+      <div class="stat-icon-wrap blue">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+      </div>
+      <div class="stat-info">
+        <div class="stat-number"><%= foundCount %></div>
+        <div class="stat-label">Found Awaiting Owner</div>
+      </div>
+      <span class="badge-live">Live</span>
+    </div>
+
+    <div class="stat-col">
+      <div class="stat-icon-wrap green">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+      </div>
+      <div class="stat-info">
+        <div class="stat-number"><%= claimedCount %></div>
+        <div class="stat-label">Safely Reunited</div>
+      </div>
+      <span class="badge-live" style="background:#F0FDF4;color:#16A34A;">Verified</span>
+    </div>
+
+    <div class="stat-col">
+      <div class="stat-icon-wrap gray">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <path d="m9 12 2 2 4-4"/>
+        </svg>
+      </div>
+      <div class="stat-info">
+        <div class="stat-number"><%= inCustodyCount %></div>
+        <div class="stat-label">In Security Custody</div>
+      </div>
+      <span class="badge-live badge-subtle">Protected</span>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ CAMPUS RECOVERY ZONES (Creative Hotspot Map) ═══════ -->
+<section class="roles-section" id="campus-zones" style="background:#FFFFFF;border-top:1px solid var(--border-light);border-bottom:1px solid var(--border-light);padding:4.5rem 0 3.5rem;">
+  <div class="container">
+
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:2rem;flex-wrap:wrap;gap:1rem;">
+      <div>
+        <div class="section-overline">Campus Geolocation Heatmap</div>
+        <h2 class="section-title">Campus Recovery Zones</h2>
+        <p class="section-desc" style="margin-bottom:0;">Explore reported items categorized by USIU-Africa buildings and facilities.</p>
+      </div>
+      <div style="font-size:0.85rem;color:var(--text-muted);">
+        Click any building zone to filter items instantly
+      </div>
+    </div>
+
+    <div class="roles-grid">
+      <% campusZones.forEach(function(zone) { %>
+        <a href="/items?zone=<%= zone.id %>" class="role-card zone-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem;">
+            <span style="width:42px;height:42px;border-radius:10px;background:#EFF6FF;color:var(--usiu-blue);display:inline-flex;align-items:center;justify-content:center;"><%- icon(zone.icon, 22) %></span>
+            <span class="badge-live" style="font-size:0.75rem;padding:3px 9px;">
+              <%= zone.total %> item<%= zone.total!==1?'s':'' %>
+            </span>
+          </div>
+          <div class="role-name"><%= zone.name %></div>
+          <div style="font-size:0.82rem;color:var(--text-muted);display:flex;gap:0.75rem;margin-top:0.5rem;margin-bottom:1rem;">
+            <span><strong style="color:#DC2626;"><%= zone.lostCount %></strong> Lost</span>
+            <span>&bull;</span>
+            <span><strong style="color:#0284C7;"><%= zone.foundCount %></strong> Found</span>
+            <span>&bull;</span>
+            <span><strong style="color:#16A34A;"><%= zone.claimedCount %></strong> Reunited</span>
+          </div>
+          <span class="role-link" style="margin-top:auto;">View <%= zone.name %> &rarr;</span>
+        </a>
+      <% }) %>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══ SMART FEATURES SHOWCASE BANNER ═════════════════════ -->
+<section style="padding:3.5rem 0 2rem;">
+  <div class="container">
+    <div class="creative-banner">
+      <div class="cb-icon"><%- icon('target', 28) %></div>
+      <div class="cb-text">
+        <h3>Smart Algorithmic Matcher &amp; Verified Claims</h3>
+        <p>When you view any item, CampusFind scans opposite reports and computes similarity based on category, building proximity, and description keywords. Plus, claim securely through distinguishing questions or deposit high-value items directly with Campus Security.</p>
+      </div>
+      <div class="cb-actions">
+        <a href="/items?filter=custody" class="btn-hero-found" style="padding:0.75rem 1.4rem;font-size:0.9rem;white-space:nowrap;display:inline-flex;align-items:center;gap:0.45rem;">
+          <%- icon('shield', 16) %> View Security Drop-offs
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ RECENT REPORTS SECTION ═════════════════════════════ -->
+<section class="listings-section" id="recent-listings">
+  <div class="container">
+
+    <div class="section-head-flex">
+      <div>
+        <div class="section-overline">Live Community Feed</div>
+        <h2 class="section-title">Recently Reported Items</h2>
+      </div>
+      <a href="/items" class="role-link" style="font-size:0.95rem;font-weight:700;">
+        View full directory &rarr;
+      </a>
+    </div>
+
+    <% if (recent.length === 0) { %>
+      <div style="background:#FFF;border:1px solid var(--border-light);border-radius:var(--radius-md);padding:3rem;text-align:center;">
+        <p style="color:var(--text-muted);">No reports yet. Be the first to report an item!</p>
+      </div>
+    <% } else { %>
+      <div class="cards-grid">
+        <% recent.forEach(function(item) {
+          const catIcons = {Electronics:'smartphone',Clothing:'package',Accessories:'briefcase',Documents:'creditCard',Keys:'key',Stationery:'file',Bags:'briefcase',Jewelry:'sparkles',Books:'book',Other:'package'};
+        %>
+          <a href="/items/<%= item.id %>" class="item-card">
+            <div class="card-img-wrap">
+              <% if (item.image) { %>
+                <img src="<%= item.image %>" alt="<%= item.title %>" loading="lazy" />
+              <% } else { %>
+                <div class="card-img-placeholder"><%- icon(catIcons[item.category] || 'package', 40) %></div>
+              <% } %>
+              <span class="card-tag-pill tag-<%= item.type %>"><%= item.type.toUpperCase() %></span>
+              <% if (item.status === 'claimed') { %>
+                <span class="tag-claimed">CLAIMED</span>
+              <% } else if (item.securityCustody && item.securityCustody.isDeposited) { %>
+                <span class="tag-claimed" style="background:#0284C7;display:inline-flex;align-items:center;gap:0.3rem;"><%- icon('shield', 12) %> IN SECURITY</span>
+              <% } %>
+            </div>
+
+            <div class="card-body">
+              <div class="card-category-row">
+                <span class="category-badge"><%= item.category %></span>
+                <span style="font-size:0.75rem;color:var(--text-subtle);"><%= item.date %></span>
+              </div>
+              <h3 class="item-title"><%= item.title %></h3>
+              <p class="item-desc"><%= item.description %></p>
+
+              <% if (item.claims && item.claims.length > 0) { %>
+                <div style="font-size:0.75rem;color:#D97706;background:#FFFBEB;padding:2px 8px;border-radius:4px;display:inline-flex;align-items:center;gap:0.3rem;margin-bottom:0.6rem;font-weight:600;">
+                  <%- icon('alert', 12) %> <%= item.claims.length %> Claim verification in review
+                </div>
+              <% } %>
+
+              <div class="card-meta-foot">
+                <span class="meta-loc">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                    <circle cx="12" cy="10" r="3"></circle>
+                  </svg>
+                  <%= item.location %>
+                </span>
+                <span style="color:var(--blue-primary);font-weight:600;">Details &rarr;</span>
+              </div>
+            </div>
+          </a>
+        <% }) %>
+      </div>
+    <% } %>
+
+  </div>
+</section>
+
+<!-- ══ HOW IT WORKS ═══════════════════════════════════════ -->
+<section style="background:#FFFFFF;border-top:1px solid var(--border-light);padding:4.5rem 0;" id="how-it-works">
+  <div class="container">
+    <div style="text-align:center;max-width:640px;margin:0 auto 3rem;">
+      <div class="section-overline">Simple Process</div>
+      <h2 class="section-title">How CampusFind Works</h2>
+      <p class="section-desc">Four easy steps to recover or return lost belongings at USIU-Africa.</p>
+    </div>
+
+    <div class="roles-grid">
+      <div class="role-card" style="text-align:center;align-items:center;">
+        <div class="role-icon c-blue" style="width:52px;height:52px;"><%- icon('file', 24) %></div>
+        <div class="role-name">1. Submit a Report</div>
+        <div class="role-desc">Provide item details, select campus location, and optionally attach a photograph.</div>
+      </div>
+      <div class="role-card" style="text-align:center;align-items:center;">
+        <div class="role-icon c-purple" style="width:52px;height:52px;"><%- icon('target', 24) %></div>
+        <div class="role-name">2. Smart Matching</div>
+        <div class="role-desc">Algorithmic scanner compares opposite reports and alerts you to potential matches.</div>
+      </div>
+      <div class="role-card" style="text-align:center;align-items:center;">
+        <div class="role-icon c-green" style="width:52px;height:52px;"><%- icon('printer', 24) %></div>
+        <div class="role-name">3. Print QR Notices</div>
+        <div class="role-desc">Generate printable A4 campus noticeboard flyers with smartphone QR claim codes.</div>
+      </div>
+      <div class="role-card" style="text-align:center;align-items:center;">
+        <div class="role-icon c-orange" style="width:52px;height:52px;"><%- icon('shield', 24) %></div>
+        <div class="role-name">4. Verified Return</div>
+        <div class="role-desc">Hand over directly with secret verification questions or deposit at Administration Building Security.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

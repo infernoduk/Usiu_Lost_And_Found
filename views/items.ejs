@@ -1,0 +1,204 @@
+<%- include('partials/header', { title: 'Browse Directory – CampusFind', page: 'items' }) %>
+
+<div style="background:#FFFFFF;border-bottom:1px solid var(--border-light);padding:2.5rem 0;">
+  <div class="container">
+    <div style="font-size:0.8rem;color:var(--text-muted);margin-bottom:0.5rem;">
+      <a href="/" style="color:var(--blue-primary);">Home</a> &rsaquo; <span>Browse Directory</span>
+    </div>
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+      <div>
+        <h1 style="font-family:var(--font-heading);font-size:2.2rem;font-weight:800;color:var(--navy-brand);margin-bottom:0.3rem;">
+          Campus Lost &amp; Found Directory
+        </h1>
+        <p style="color:var(--text-muted);font-size:0.95rem;">
+          Search, filter, or explore by campus recovery zones and security drop-off posts.
+        </p>
+      </div>
+
+      <!-- Quick Pills -->
+      <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+        <a href="/items" class="quick-pill <%= (!filters.category && !filters.zone && !filters.filter) ? 'active' : '' %>">All Items</a>
+        <a href="/items?category=Electronics" class="quick-pill <%= filters.category==='Electronics' ? 'active' : '' %>" style="display:inline-flex;align-items:center;gap:0.35rem;"><%- icon('smartphone', 14) %> Tech</a>
+        <a href="/items?category=Documents" class="quick-pill <%= filters.category==='Documents' ? 'active' : '' %>" style="display:inline-flex;align-items:center;gap:0.35rem;"><%- icon('creditCard', 14) %> Student IDs</a>
+        <a href="/items?category=Keys" class="quick-pill <%= filters.category==='Keys' ? 'active' : '' %>" style="display:inline-flex;align-items:center;gap:0.35rem;"><%- icon('key', 14) %> Keys</a>
+        <a href="/items?zone=library" class="quick-pill <%= filters.zone==='library' ? 'active' : '' %>" style="display:inline-flex;align-items:center;gap:0.35rem;"><%- icon('book', 14) %> Library</a>
+        <a href="/items?zone=freida-brown" class="quick-pill <%= filters.zone==='freida-brown' ? 'active' : '' %>" style="display:inline-flex;align-items:center;gap:0.35rem;"><%- icon('coffee', 14) %> Student Center</a>
+        <a href="/items?filter=custody" class="quick-pill <%= filters.filter==='custody' ? 'active' : '' %>" style="border-color:#0284C7;color:#0284C7;display:inline-flex;align-items:center;gap:0.35rem;"><%- icon('shield', 14) %> In Security Custody</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container" style="padding-top:2rem;padding-bottom:4rem;">
+
+  <% if (filters.success === 'deleted') { %>
+    <div style="background:#F0FDF4;border:1px solid #BBF7D0;color:#16A34A;padding:0.9rem 1.25rem;border-radius:var(--radius-sm);margin-bottom:1.5rem;font-weight:600;display:flex;align-items:center;gap:0.5rem;">
+      <%- icon('check', 16) %> Report successfully deleted from the directory.
+    </div>
+  <% } %>
+
+  <!-- Filter Card -->
+  <form class="filter-card" method="GET" action="/items" id="filterForm">
+    <div class="f-group search">
+      <label class="f-label">Instant Live Search</label>
+      <input type="text" name="q" id="liveSearchInput" value="<%= filters.q || '' %>" placeholder="Type to search live (e.g. Samsung, ID card, keys, Library)..." class="f-input" autocomplete="off" />
+    </div>
+
+    <div class="f-group">
+      <label class="f-label">Report Type</label>
+      <select name="type" class="f-select">
+        <option value="all"   <%= (!filters.type || filters.type==='all') ? 'selected':'' %>>All Types</option>
+        <option value="lost"  <%= filters.type==='lost' ? 'selected':'' %>>Lost Items</option>
+        <option value="found" <%= filters.type==='found' ? 'selected':'' %>>Found Items</option>
+      </select>
+    </div>
+
+    <div class="f-group">
+      <label class="f-label">Category</label>
+      <select name="category" class="f-select">
+        <option value="all" <%= (!filters.category || filters.category==='all') ? 'selected':'' %>>All Categories</option>
+        <% categories.forEach(function(c) { %>
+          <option value="<%= c %>" <%= (filters.category && filters.category.toLowerCase()===c.toLowerCase()) ? 'selected':'' %>><%= c %></option>
+        <% }) %>
+      </select>
+    </div>
+
+    <div class="f-group">
+      <label class="f-label">Status</label>
+      <select name="status" class="f-select">
+        <option value="all"     <%= (!filters.status || filters.status==='all') ? 'selected':'' %>>All Statuses</option>
+        <option value="open"    <%= filters.status==='open' ? 'selected':'' %>>Open</option>
+        <option value="claimed" <%= filters.status==='claimed' ? 'selected':'' %>>Claimed</option>
+      </select>
+    </div>
+
+    <div class="f-group">
+      <label class="f-label">Campus Zone</label>
+      <select name="zone" class="f-select">
+        <option value="all">All Campus Zones</option>
+        <% campusZones.forEach(function(z) { %>
+          <option value="<%= z.id %>" <%= filters.zone===z.id ? 'selected':'' %>><%= z.name %></option>
+        <% }) %>
+      </select>
+    </div>
+
+    <div style="display:flex;gap:0.5rem;">
+      <button type="submit" class="btn-filter">Apply</button>
+      <a href="/items" class="btn-clear" style="display:inline-flex;align-items:center;">Reset</a>
+    </div>
+  </form>
+
+  <!-- Items Counter Header -->
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;">
+    <div style="font-size:0.95rem;color:var(--text-muted);">
+      Showing <strong style="color:var(--text-main);" id="visibleCount"><%= items.length %></strong> listing<%= items.length!==1?'s':'' %>
+      <% if (filters.zone) { %><span class="badge-live" style="margin-left:8px;"><%= filters.zone %> zone</span><% } %>
+      <% if (filters.filter === 'custody') { %><span class="badge-live" style="margin-left:8px;background:#E0F2FE;color:#0284C7;display:inline-flex;align-items:center;gap:0.25rem;"><%- icon('shield', 12) %> in security custody</span><% } %>
+    </div>
+    <a href="/report" class="btn-hero-lost" style="padding:0.6rem 1.2rem;font-size:0.85rem;">
+      + Report New Item
+    </a>
+  </div>
+
+  <% if (items.length === 0) { %>
+    <div style="background:#FFFFFF;border:1px solid var(--border-light);border-radius:var(--radius-md);padding:4rem 2rem;text-align:center;">
+      <div style="color:var(--usiu-blue);margin-bottom:1rem;"><%- icon('search', 40) %></div>
+      <h3 style="font-family:var(--font-heading);color:var(--navy-brand);margin-bottom:0.5rem;">No items match this filter</h3>
+      <p style="color:var(--text-muted);margin-bottom:1.5rem;">Try clearing your zone or category selection, or report an item.</p>
+      <a href="/items" class="btn-filter" style="display:inline-block;">Reset All Filters</a>
+    </div>
+  <% } else { %>
+    <div class="cards-grid" id="itemsGrid">
+      <% items.forEach(function(item) {
+        const catIcons = {Electronics:'smartphone',Clothing:'package',Accessories:'briefcase',Documents:'creditCard',Keys:'key',Stationery:'file',Bags:'briefcase',Jewelry:'sparkles',Books:'book',Other:'package'};
+      %>
+        <a href="/items/<%= item.id %>" class="item-card item-card-interactive"
+           data-title="<%= item.title.toLowerCase() %>"
+           data-desc="<%= item.description.toLowerCase() %>"
+           data-loc="<%= item.location.toLowerCase() %>"
+           data-cat="<%= item.category.toLowerCase() %>">
+
+          <div class="card-img-wrap">
+            <% if (item.image) { %>
+              <img src="<%= item.image %>" alt="<%= item.title %>" loading="lazy" />
+            <% } else { %>
+              <div class="card-img-placeholder"><%- icon(catIcons[item.category] || 'package', 40) %></div>
+            <% } %>
+            <span class="card-tag-pill tag-<%= item.type %>"><%= item.type.toUpperCase() %></span>
+            <% if (item.status === 'claimed') { %>
+              <span class="tag-claimed">CLAIMED</span>
+            <% } else if (item.securityCustody && item.securityCustody.isDeposited) { %>
+              <span class="tag-claimed" style="background:#0284C7;display:inline-flex;align-items:center;gap:0.25rem;"><%- icon('shield', 12) %> SECURITY</span>
+            <% } %>
+          </div>
+
+          <div class="card-body">
+            <div class="card-category-row">
+              <span class="category-badge"><%= item.category %></span>
+              <span style="font-size:0.75rem;color:var(--text-subtle);"><%= item.date %></span>
+            </div>
+            <h3 class="item-title"><%= item.title %></h3>
+            <p class="item-desc"><%= item.description %></p>
+
+            <% if (item.claims && item.claims.length > 0) { %>
+              <div style="font-size:0.72rem;color:#D97706;background:#FFFBEB;padding:2px 7px;border-radius:4px;display:inline-flex;align-items:center;gap:0.25rem;margin-bottom:0.5rem;font-weight:600;">
+                <%- icon('alert', 12) %> <%= item.claims.length %> Claim verification in review
+              </div>
+            <% } %>
+
+            <div class="card-meta-foot">
+              <span class="meta-loc">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                  <circle cx="12" cy="10" r="3"></circle>
+                </svg>
+                <%= item.location %>
+              </span>
+              <span style="color:var(--blue-primary);font-weight:600;">Details &rarr;</span>
+            </div>
+          </div>
+        </a>
+      <% }) %>
+    </div>
+  <% } %>
+
+</div>
+
+<!-- Vanilla JS Instant Client-Side Live Filter -->
+<script>
+  (function() {
+    const searchInput = document.getElementById('liveSearchInput');
+    const cards = document.querySelectorAll('.item-card-interactive');
+    const countEl = document.getElementById('visibleCount');
+
+    if (searchInput && cards.length > 0) {
+      searchInput.addEventListener('input', function() {
+        const q = this.value.trim().toLowerCase();
+        let visible = 0;
+
+        cards.forEach(card => {
+          if (!q) {
+            card.style.display = 'flex';
+            visible++;
+            return;
+          }
+          const t = card.getAttribute('data-title') || '';
+          const d = card.getAttribute('data-desc') || '';
+          const l = card.getAttribute('data-loc') || '';
+          const c = card.getAttribute('data-cat') || '';
+
+          if (t.includes(q) || d.includes(q) || l.includes(q) || c.includes(q)) {
+            card.style.display = 'flex';
+            visible++;
+          } else {
+            card.style.display = 'none';
+          }
+        });
+
+        if (countEl) countEl.textContent = visible;
+      });
+    }
+  })();
+</script>
+
+<%- include('partials/footer') %>

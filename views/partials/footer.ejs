@@ -1,0 +1,32 @@
+<footer class="footer">
+  <div class="container footer-inner">
+
+    <a href="/" class="brand">
+      <div class="brand-logo-wrap brand-logo-sm">
+        <img src="/images/usiu-logo.png" alt="USIU-Africa" class="brand-logo-img" />
+      </div>
+      <span class="brand-title" style="font-size:1.1rem;">Campus<span>Find</span></span>
+    </a>
+
+    <div class="footer-copy">
+      &copy; <%= new Date().getFullYear() %> <strong>United States International University – Africa</strong>. Campus Lost &amp; Found System.
+    </div>
+
+    <div class="footer-links">
+      <a href="/">Home</a>
+      <a href="/items">Browse</a>
+      <a href="/report">Report Item</a>
+      <% if (currentUser) { %>
+        <a href="/my-reports">My Reports</a>
+      <% } else { %>
+        <a href="/login">Sign In</a>
+        <a href="/signup">Sign Up</a>
+      <% } %>
+    </div>
+
+  </div>
+</footer>
+
+<script src="/js/main.js"></script>
+</body>
+</html>

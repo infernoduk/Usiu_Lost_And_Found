@@ -1,0 +1,252 @@
+<%- include('partials/header', { title: 'Report an Item – CampusFind', page: 'report' }) %>
+
+<div style="background:#FFFFFF;border-bottom:1px solid var(--border-light);padding:2.5rem 0;">
+  <div class="container">
+    <div style="font-size:0.8rem;color:var(--text-muted);margin-bottom:0.5rem;">
+      <a href="/" style="color:var(--blue-primary);">Home</a> &rsaquo; <span>Report an Item</span>
+    </div>
+    <h1 style="font-family:var(--font-heading);font-size:2.2rem;font-weight:800;color:var(--navy-brand);margin-bottom:0.3rem;">
+      Report a Lost or Found Belonging
+    </h1>
+    <p style="color:var(--text-muted);font-size:0.95rem;">
+      Publish to the USIU-Africa community and activate our real-time matching scanner.
+    </p>
+  </div>
+</div>
+
+<div class="container">
+  <div class="form-page-layout">
+
+    <!-- Form Box -->
+    <div class="form-box">
+      <% if (errors && errors.length > 0) { %>
+        <div style="background:#FEF2F2;border:1px solid #FECACA;border-left:4px solid #DC2626;padding:1rem 1.25rem;border-radius:var(--radius-sm);margin-bottom:1.5rem;color:#B91C1C;font-size:0.9rem;">
+          <strong style="display:block;margin-bottom:0.3rem;">Please address the following errors:</strong>
+          <ul style="padding-left:1.2rem;">
+            <% errors.forEach(function(e) { %><li><%= e %></li><% }) %>
+          </ul>
+        </div>
+      <% } %>
+
+      <form method="POST" action="/report" enctype="multipart/form-data" novalidate id="reportForm">
+
+        <!-- Type Toggle -->
+        <div class="form-section-head">1. Are you reporting a lost or found item?</div>
+        <div class="type-toggle-grid">
+          <label class="type-toggle-btn">
+            <input type="radio" name="type" id="typeLost" value="lost" <%= (!formData.type || formData.type === 'lost') ? 'checked' : '' %> required />
+            <div class="tt-box">
+              <span style="display:inline-flex;margin-bottom:0.35rem;color:var(--status-lost);"><%- icon('search', 26) %></span>
+              <span class="tt-title">I Lost Something</span>
+              <span class="tt-sub">Search for your missing belongings</span>
+            </div>
+          </label>
+          <label class="type-toggle-btn">
+            <input type="radio" name="type" id="typeFound" value="found" <%= formData.type === 'found' ? 'checked' : '' %> />
+            <div class="tt-box">
+              <span style="display:inline-flex;margin-bottom:0.35rem;color:var(--usiu-blue);"><%- icon('check', 26) %></span>
+              <span class="tt-title">I Found Something</span>
+              <span class="tt-sub">Help reunite an item with its owner</span>
+            </div>
+          </label>
+        </div>
+
+        <!-- Item Info -->
+        <div class="form-section-head">2. Item Information</div>
+
+        <div class="form-row-2">
+          <div class="fg">
+            <label>Item Name / Title *</label>
+            <input type="text" id="reportTitle" name="title" value="<%= formData.title || '' %>" placeholder="e.g. Black Samsung Galaxy A54" required autocomplete="off" />
+          </div>
+          <div class="fg">
+            <label>Category *</label>
+            <select id="reportCategory" name="category" required>
+              <option value="">— Select Category —</option>
+              <% categories.forEach(function(c) { %>
+                <option value="<%= c %>" <%= formData.category === c ? 'selected' : '' %>><%= c %></option>
+              <% }) %>
+            </select>
+          </div>
+        </div>
+
+        <!-- Live Duplicate / Match Alert Box (Dynamically populated by JS) -->
+        <div id="liveMatchNotice" style="display:none;background:#EFF6FF;border:1.5px solid #93C5FD;border-radius:var(--radius-sm);padding:0.85rem 1.15rem;margin-bottom:1.25rem;">
+          <div style="display:flex;align-items:center;gap:0.5rem;color:#1E40AF;font-weight:700;font-size:0.85rem;margin-bottom:0.3rem;">
+            <%- icon('target', 16) %>
+            <span>Live Matcher: Potential existing reports detected</span>
+          </div>
+          <div id="liveMatchList" style="font-size:0.82rem;color:#1E3A8A;"></div>
+        </div>
+
+        <div class="fg">
+          <label>Detailed Description *</label>
+          <textarea name="description" rows="3" placeholder="Describe color, size, brand, unique marks, stickers, serial details…" required><%= formData.description || '' %></textarea>
+        </div>
+
+        <div class="form-row-2">
+          <div class="fg">
+            <label>Campus Location *</label>
+            <select name="location" required>
+              <option value="">— Select Location —</option>
+              <% locations.forEach(function(l) { %>
+                <option value="<%= l %>" <%= formData.location === l ? 'selected' : '' %>><%= l %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="fg">
+            <label>Date Lost / Found *</label>
+            <input type="date" id="date" name="date" value="<%= formData.date || '' %>" required max="<%= new Date().toISOString().slice(0,10) %>" />
+          </div>
+        </div>
+
+        <!-- Photo -->
+        <div class="form-section-head">3. Item Photograph (Optional)</div>
+        <label for="imageInput" class="upload-dropzone" id="uploadZone">
+          <div style="color:var(--usiu-blue);margin-bottom:0.5rem;"><%- icon('camera', 30) %></div>
+          <div style="font-weight:700;color:var(--navy-brand);margin-bottom:0.2rem;" id="uploadTitle">Upload a clear photo</div>
+          <div style="font-size:0.8rem;color:var(--text-muted);" id="uploadSub">PNG, JPG, or WEBP up to 5MB</div>
+        </label>
+        <input type="file" id="imageInput" name="image" accept="image/*" style="display:none;" />
+        <div class="fg" style="margin-top:0.85rem;">
+          <label>Or paste an image link (URL)</label>
+          <input type="url" id="imageUrlInput" name="imageUrl" value="<%= formData.imageUrl || '' %>" placeholder="https://example.com/item-photo.jpg" />
+        </div>
+        <img id="imagePreview" alt="Item preview" style="border-radius:var(--radius-sm);margin-top:1rem;display:none;max-height:200px;object-fit:cover;width:100%;border:1px solid var(--border-light);" />
+
+        <!-- Contact Details -->
+        <div class="form-section-head">4. Your Campus Contact Information</div>
+
+        <div class="form-row-2">
+          <div class="fg">
+            <label>Full Name *</label>
+            <input type="text" name="contactName" value="<%= formData.contactName || '' %>" placeholder="e.g. John Doe" required />
+          </div>
+          <div class="fg">
+            <label>USIU Email Address *</label>
+            <input type="email" name="contactEmail" value="<%= formData.contactEmail || '' %>" placeholder="username@usiu.ac.ke" required />
+          </div>
+        </div>
+
+        <div class="fg" style="max-width:320px;">
+          <label>Phone / WhatsApp Number (Optional)</label>
+          <input type="tel" name="contactPhone" value="<%= formData.contactPhone || '' %>" placeholder="07XX XXX XXX" />
+        </div>
+
+        <!-- Submit Buttons -->
+        <div style="display:flex;gap:1rem;margin-top:2rem;align-items:center;">
+          <button type="submit" class="btn-hero-lost" style="border:none;cursor:pointer;">
+            Submit Report
+          </button>
+          <a href="/items" class="btn-clear" style="padding:0.95rem 1.75rem;">Cancel</a>
+        </div>
+
+      </form>
+    </div>
+
+    <!-- Sidebar Guidelines -->
+    <div>
+      <div class="sidebar-box">
+        <h3 style="font-family:var(--font-heading);font-size:1.1rem;color:var(--navy-brand);margin-bottom:1rem;">Campus Guidelines</h3>
+        <ul style="list-style:none;padding:0;font-size:0.86rem;color:var(--text-muted);display:flex;flex-direction:column;gap:0.85rem;line-height:1.55;">
+          <li><strong>Be specific:</strong> Include identifying marks so owners can verify.</li>
+          <li><strong>Use USIU credentials:</strong> Campus community trust is maintained by university emails.</li>
+          <li><strong>Campus Security Desk:</strong> Found high-value items can also be surrendered directly to the Administration Building Security Control Room.</li>
+          <li><strong>Printable Poster:</strong> Once submitted, you can generate an A4 noticeboard flyer with a live QR scan code.</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // Image preview (file upload or URL)
+  document.getElementById('imageInput').addEventListener('change', function() {
+    const file = this.files[0];
+    const preview = document.getElementById('imagePreview');
+    const title   = document.getElementById('uploadTitle');
+    const sub     = document.getElementById('uploadSub');
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        preview.src = e.target.result;
+        preview.style.display = 'block';
+        title.textContent = file.name;
+        sub.textContent = (file.size / 1024).toFixed(0) + ' KB selected';
+      };
+      reader.readAsDataURL(file);
+    }
+  });
+
+  const urlInput = document.getElementById('imageUrlInput');
+  if (urlInput) {
+    urlInput.addEventListener('input', function() {
+      const val = this.value.trim();
+      const preview = document.getElementById('imagePreview');
+      if (/^https?:\/\/.+/i.test(val)) {
+        preview.src = val;
+        preview.style.display = 'block';
+      } else if (!document.getElementById('imageInput').files.length) {
+        preview.style.display = 'none';
+      }
+    });
+  }
+
+  // Query param preset
+  (function() {
+    const params = new URLSearchParams(window.location.search);
+    const t = params.get('type');
+    if (t === 'lost' || t === 'found') {
+      const radio = document.querySelector('input[name="type"][value="' + t + '"]');
+      if (radio && !radio.checked) radio.checked = true;
+    }
+  })();
+
+  // Live Duplicate Check AJAX
+  (function() {
+    const titleInput = document.getElementById('reportTitle');
+    const catSelect  = document.getElementById('reportCategory');
+    const noticeBox  = document.getElementById('liveMatchNotice');
+    const matchList  = document.getElementById('liveMatchList');
+    let timer = null;
+
+    function checkLiveMatches() {
+      const title = titleInput.value.trim();
+      const cat   = catSelect.value;
+      const type  = document.querySelector('input[name="type"]:checked')?.value || 'lost';
+
+      if (title.length < 3) {
+        noticeBox.style.display = 'none';
+        return;
+      }
+
+      fetch(`/api/check-duplicates?title=${encodeURIComponent(title)}&category=${encodeURIComponent(cat)}&type=${type}`)
+        .then(res => res.json())
+        .then(data => {
+          if (data.matches && data.matches.length > 0) {
+            let html = '<ul style="margin:4px 0 0 16px;padding:0;">';
+            data.matches.forEach(m => {
+              html += `<li><a href="/items/${m.item.id}" target="_blank" style="text-decoration:underline;font-weight:600;">${m.item.title}</a> (${m.item.location}) &mdash; <strong>${m.score}% match</strong></li>`;
+            });
+            html += '</ul>';
+            matchList.innerHTML = html;
+            noticeBox.style.display = 'block';
+          } else {
+            noticeBox.style.display = 'none';
+          }
+        })
+        .catch(() => {});
+    }
+
+    if (titleInput && catSelect) {
+      titleInput.addEventListener('input', () => {
+        clearTimeout(timer);
+        timer = setTimeout(checkLiveMatches, 400);
+      });
+      catSelect.addEventListener('change', checkLiveMatches);
+    }
+  })();
+</script>
+
+<%- include('partials/footer') %>

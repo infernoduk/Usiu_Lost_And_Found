@@ -1,0 +1,90 @@
+<%- include('partials/header', { title: 'My Campus Reports – USIU-Africa CampusFind', page: 'my-reports' }) %>
+
+<div style="background:#FFFFFF;border-bottom:1px solid var(--border-light);padding:2.5rem 0;">
+  <div class="container">
+    <div style="font-size:0.8rem;color:var(--text-muted);margin-bottom:0.5rem;">
+      <a href="/" style="color:var(--usiu-blue);">Home</a> &rsaquo; <span>My Account</span>
+    </div>
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+      <div>
+        <h1 style="font-family:var(--font-heading);font-size:2.2rem;font-weight:900;color:var(--usiu-blue);margin-bottom:0.3rem;">
+          <%= currentUser.name %>'s Dashboard
+        </h1>
+        <p style="color:var(--text-muted);font-size:0.95rem;">
+          Role: <strong style="color:var(--usiu-blue);"><%= currentUser.role %></strong> &bull; ID: <strong><%= currentUser.studentId %></strong> &bull; Email: <strong><%= currentUser.email %></strong>
+        </p>
+      </div>
+
+      <a href="/report" class="btn-nav-primary">
+        + Report Another Item
+      </a>
+    </div>
+  </div>
+</div>
+
+<div class="container" style="padding-top:2.5rem;padding-bottom:5rem;">
+
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;">
+    <h2 style="font-family:var(--font-heading);font-size:1.4rem;font-weight:800;color:var(--usiu-blue);">
+      Items You Reported (<%= myItems.length %>)
+    </h2>
+  </div>
+
+  <% if (myItems.length === 0) { %>
+    <div style="background:#FFFFFF;border:1px solid var(--border-light);border-radius:var(--radius-md);padding:4rem 2rem;text-align:center;">
+      <div style="color:var(--usiu-blue);margin-bottom:1rem;"><%- icon('file', 40) %></div>
+      <h3 style="font-family:var(--font-heading);color:var(--usiu-blue);margin-bottom:0.5rem;">You haven't reported any items yet</h3>
+      <p style="color:var(--text-muted);margin-bottom:1.5rem;">When you lose or find an item on campus, report it to manage it here.</p>
+      <a href="/report" class="btn-filter" style="display:inline-block;">Report Lost or Found Item</a>
+    </div>
+  <% } else { %>
+    <div class="cards-grid">
+      <% myItems.forEach(function(item) {
+        const catIcons = {Electronics:'smartphone',Clothing:'package',Accessories:'briefcase',Documents:'creditCard',Keys:'key',Stationery:'file',Bags:'briefcase',Jewelry:'sparkles',Books:'book',Other:'package'};
+      %>
+        <div class="item-card">
+          <a href="/items/<%= item.id %>" class="card-img-wrap" style="display:block;">
+            <% if (item.image) { %>
+              <img src="<%= item.image %>" alt="<%= item.title %>" loading="lazy" />
+            <% } else { %>
+              <div class="card-img-placeholder"><%- icon(catIcons[item.category] || 'package', 40) %></div>
+            <% } %>
+            <span class="card-tag-pill tag-<%= item.type %>"><%= item.type.toUpperCase() %></span>
+            <% if (item.status === 'claimed') { %>
+              <span class="tag-claimed">CLAIMED</span>
+            <% } else if (item.securityCustody && item.securityCustody.isDeposited) { %>
+              <span class="tag-claimed" style="background:#0284C7;display:inline-flex;align-items:center;gap:0.25rem;"><%- icon('shield', 12) %> SECURITY</span>
+            <% } %>
+          </a>
+
+          <div class="card-body">
+            <div class="card-category-row">
+              <span class="category-badge"><%= item.category %></span>
+              <span style="font-size:0.75rem;color:var(--text-subtle);"><%= item.date %></span>
+            </div>
+            <h3 class="item-title"><%= item.title %></h3>
+            <p class="item-desc"><%= item.description %></p>
+
+            <% if (item.claims && item.claims.length > 0) { %>
+              <div style="font-size:0.75rem;color:#D97706;background:#FFFBEB;padding:3px 8px;border-radius:4px;display:inline-flex;align-items:center;gap:0.25rem;margin-bottom:0.6rem;font-weight:700;">
+                <%- icon('alert', 12) %> <%= item.claims.length %> Claim verification<%= item.claims.length!==1?'s':'' %> awaiting review
+              </div>
+            <% } %>
+
+            <div style="display:flex;gap:0.5rem;margin-top:auto;padding-top:0.75rem;border-top:1px solid var(--border-light);">
+              <a href="/items/<%= item.id %>" class="btn-clear" style="flex:1;text-align:center;padding:0.45rem;font-size:0.82rem;">
+                View &amp; Manage &rarr;
+              </a>
+              <a href="/items/<%= item.id %>/poster" target="_blank" class="btn-clear" style="padding:0.45rem 0.75rem;font-size:0.82rem;display:inline-flex;align-items:center;gap:0.3rem;" title="Print Notice Poster">
+                <%- icon('printer', 14) %> Poster
+              </a>
+            </div>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  <% } %>
+
+</div>
+
+<%- include('partials/footer') %>

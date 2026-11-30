@@ -1,0 +1,84 @@
+<%- include('partials/header', { title: 'Create Account – USIU-Africa CampusFind', page: 'signup' }) %>
+
+<div style="background:#FFFFFF;border-bottom:1px solid var(--border-light);padding:2.5rem 0;">
+  <div class="container" style="text-align:center;max-width:600px;">
+    <div style="font-size:0.8rem;color:var(--text-muted);margin-bottom:0.5rem;">
+      <a href="/" style="color:var(--usiu-blue);">Home</a> &rsaquo; <span>Sign Up</span>
+    </div>
+    <h1 style="font-family:var(--font-heading);font-size:2.2rem;font-weight:900;color:var(--usiu-blue);margin-bottom:0.3rem;">
+      Create Your Campus Account
+    </h1>
+    <p style="color:var(--text-muted);font-size:0.95rem;">
+      Join the USIU-Africa CampusFind community to report, search, and reclaim personal belongings safely.
+    </p>
+  </div>
+</div>
+
+<div class="container" style="padding:3rem 1rem 5rem;display:flex;flex-direction:column;align-items:center;">
+
+  <div class="form-box" style="width:100%;max-width:540px;box-shadow:var(--shadow-card);">
+
+    <% if (error) { %>
+      <div style="background:#FDEDEC;border:1.5px solid var(--status-lost);color:var(--status-lost);padding:0.85rem 1.15rem;border-radius:var(--radius-sm);margin-bottom:1.5rem;font-size:0.9rem;font-weight:600;display:flex;align-items:center;gap:0.5rem;">
+        <%- icon('alert', 16) %> <span><%= error %></span>
+      </div>
+    <% } %>
+
+    <form method="POST" action="/signup" novalidate>
+      <input type="hidden" name="next" value="<%= typeof next !== 'undefined' ? next : '' %>" />
+
+      <div class="fg">
+        <label>Full Name *</label>
+        <input type="text" name="name" value="<%= formData.name || '' %>" placeholder="e.g. John Doe" required autocomplete="name" />
+      </div>
+
+      <div class="form-row-2">
+        <div class="fg">
+          <label>Campus Email *</label>
+          <input type="email" name="email" value="<%= formData.email || '' %>" placeholder="username@usiu.ac.ke" required autocomplete="email" />
+        </div>
+        <div class="fg">
+          <label>Student / Staff ID *</label>
+          <input type="text" name="studentId" value="<%= formData.studentId || '' %>" placeholder="USIU-654321" required />
+        </div>
+      </div>
+
+      <div class="fg">
+        <label>Campus Role *</label>
+        <select name="role" required>
+          <option value="Student" <%= formData.role === 'Student' ? 'selected' : '' %>>Student</option>
+          <option value="Faculty" <%= formData.role === 'Faculty' ? 'selected' : '' %>>Faculty / Lecturer</option>
+          <option value="Staff" <%= formData.role === 'Staff' ? 'selected' : '' %>>Staff / Administration</option>
+          <option value="Visitor" <%= formData.role === 'Visitor' ? 'selected' : '' %>>Visitor / Guest</option>
+        </select>
+      </div>
+
+      <div class="form-row-2">
+        <div class="fg">
+          <label>Password *</label>
+          <input type="password" name="password" placeholder="At least 6 characters" required autocomplete="new-password" />
+        </div>
+        <div class="fg">
+          <label>Confirm Password *</label>
+          <input type="password" name="confirmPassword" placeholder="Repeat password" required autocomplete="new-password" />
+        </div>
+      </div>
+
+      <button type="submit" class="btn-nav-primary" style="width:100%;margin-top:1rem;padding:0.9rem;font-size:1rem;display:flex;justify-content:center;box-shadow:none;">
+        Complete Registration &rarr;
+      </button>
+
+      <div style="text-align:center;margin-top:1.5rem;font-size:0.88rem;color:var(--text-muted);">
+        Already have an account?
+        <a href="/login<%= (typeof next !== 'undefined' && next) ? '?next=' + encodeURIComponent(next) : '' %>" style="color:var(--usiu-blue);font-weight:800;text-decoration:underline;">
+          Sign In here
+        </a>
+      </div>
+
+    </form>
+
+  </div>
+
+</div>
+
+<%- include('partials/footer') %>

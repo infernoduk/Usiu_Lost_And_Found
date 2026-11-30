@@ -1,0 +1,169 @@
+{
+  "items": [
+    {
+      "id": "a1b2c3d4-0001",
+      "type": "lost",
+      "category": "Electronics",
+      "title": "Black Samsung Galaxy A54",
+      "description": "Black Samsung Galaxy A54 smartphone with a cracked screen protector. Has a blue silicon protective case with a sticker of a cat on the back. Left on a study desk.",
+      "location": "Library and Information Center",
+      "date": "2026-11-20",
+      "contactName": "Amara Osei",
+      "contactEmail": "amara.osei@usiu.ac.ke",
+      "contactPhone": "0712 345 678",
+      "status": "open",
+      "image": "https://images.unsplash.com/photo-1512221684154-3a1f36dac982?auto=format&fit=crop&w=900&q=80",
+      "claims": [],
+      "reportedAt": "2026-11-20T09:15:00.000Z"
+    },
+    {
+      "id": "a1b2c3d4-0007",
+      "type": "found",
+      "category": "Electronics",
+      "title": "Black Samsung Smartphone in Blue Case",
+      "description": "Found a black Samsung Galaxy phone with a cracked screen protector and a navy blue silicon cover near study carrel #14 in the Library and Information Center.",
+      "location": "Library and Information Center",
+      "date": "2026-11-20",
+      "contactName": "Library Security Desk",
+      "contactEmail": "library@usiu.ac.ke",
+      "contactPhone": "0700 000 004",
+      "status": "open",
+      "image": "https://images.unsplash.com/photo-1550918086-46846bda2bd6?auto=format&fit=crop&w=900&q=80",
+      "securityCustody": {
+        "isDeposited": true,
+        "station": "Library and Information Center – Security Desk",
+        "officer": "Officer Wanjiku (Badge #USIU-SEC-104)",
+        "timestamp": "2026-11-20T11:00:00.000Z"
+      },
+      "claims": [
+        {
+          "claimId": "clm-901",
+          "claimantName": "Amara Osei",
+          "claimantId": "USIU-662314",
+          "claimantEmail": "amara.osei@usiu.ac.ke",
+          "claimantPhone": "0712 345 678",
+          "secretProof": "Phone lock screen is a photo of a ginger cat named Simba. Passcode starts with 2024. Blue case has a faint cat sticker on bottom right.",
+          "status": "pending",
+          "submittedAt": "2026-11-20T14:20:00.000Z"
+        }
+      ],
+      "reportedAt": "2026-11-20T10:30:00.000Z"
+    },
+    {
+      "id": "a1b2c3d4-0002",
+      "type": "found",
+      "category": "Accessories",
+      "title": "Silver Stainless Water Bottle",
+      "description": "A stainless steel silver insulated water bottle with a blue spill-proof lid. Found near the drink vending machines at the Freida Brown Student Center.",
+      "location": "Freida Brown Student Center",
+      "date": "2026-11-21",
+      "contactName": "Cafeteria Supervisor",
+      "contactEmail": "cafeteria@usiu.ac.ke",
+      "contactPhone": "0700 000 001",
+      "status": "open",
+      "image": "https://images.unsplash.com/photo-1625708458528-802ec79b1ed8?auto=format&fit=crop&w=900&q=80",
+      "claims": [],
+      "reportedAt": "2026-11-21T11:30:00.000Z"
+    },
+    {
+      "id": "a1b2c3d4-0003",
+      "type": "lost",
+      "category": "Documents",
+      "title": "USIU Student ID Card – School of Science",
+      "description": "USIU student ID card belonging to a student from the School of Science and Technology. Lost somewhere around the Science Centre ground floor corridor.",
+      "location": "Science Centre",
+      "date": "2026-11-22",
+      "contactName": "Fatima Bello",
+      "contactEmail": "fatima.bello@usiu.ac.ke",
+      "contactPhone": "0798 765 432",
+      "status": "open",
+      "image": "https://images.unsplash.com/photo-1671376354112-6de3d08b97af?auto=format&fit=crop&w=900&q=80",
+      "claims": [],
+      "reportedAt": "2026-11-22T08:00:00.000Z"
+    },
+    {
+      "id": "a1b2c3d4-0004",
+      "type": "found",
+      "category": "Clothing",
+      "title": "Grey Hoodie – Size M",
+      "description": "A plain grey fleece pullover hoodie, size Medium. Found draped over a chair in the Old Lab Building after the morning lab session.",
+      "location": "Old Lab Building",
+      "date": "2026-11-22",
+      "contactName": "Lab Technician",
+      "contactEmail": "labs@usiu.ac.ke",
+      "contactPhone": "0700 000 002",
+      "status": "open",
+      "image": "https://images.unsplash.com/photo-1655837263083-e3d2b2f80706?auto=format&fit=crop&w=900&q=80",
+      "securityCustody": {
+        "isDeposited": true,
+        "station": "Science Centre – Lab Technician Office",
+        "officer": "Lab Assistant Otieno",
+        "timestamp": "2026-11-22T14:00:00.000Z"
+      },
+      "claims": [],
+      "reportedAt": "2026-11-22T13:45:00.000Z"
+    },
+    {
+      "id": "a1b2c3d4-0005",
+      "type": "lost",
+      "category": "Keys",
+      "title": "Car Keys – Toyota with Yellow Fob",
+      "description": "Toyota car keys on a yellow lanyard keychain with a small LED torch attached. Lost somewhere outside the Administration Building.",
+      "location": "Administration Building",
+      "date": "2026-11-23",
+      "contactName": "David Kamau",
+      "contactEmail": "david.kamau@usiu.ac.ke",
+      "contactPhone": "0722 111 222",
+      "status": "open",
+      "image": "https://images.unsplash.com/photo-1710006548781-eff5670376fa?auto=format&fit=crop&w=900&q=80",
+      "claims": [],
+      "reportedAt": "2026-11-23T07:30:00.000Z"
+    },
+    {
+      "id": "a1b2c3d4-0006",
+      "type": "found",
+      "category": "Stationery",
+      "title": "Scientific Calculator – Casio FX-991ES",
+      "description": "A Casio FX-991ES Plus scientific calculator in a black slide case. Found in RSTU Classroom Block after the afternoon mathematics lecture.",
+      "location": "RSTU Classroom Block",
+      "date": "2026-11-19",
+      "contactName": "Lecturers Lounge",
+      "contactEmail": "registry@usiu.ac.ke",
+      "contactPhone": "0700 000 003",
+      "status": "claimed",
+      "image": "https://images.unsplash.com/photo-1762319007311-31597c44aad8?auto=format&fit=crop&w=900&q=80",
+      "claims": [
+        {
+          "claimId": "clm-102",
+          "claimantName": "Kevin Kiprop",
+          "claimantId": "USIU-654112",
+          "claimantEmail": "kevin.k@usiu.ac.ke",
+          "claimantPhone": "0711 223 344",
+          "secretProof": "Back of the calculator has a small silver USIU sticker and battery door has tape.",
+          "status": "approved",
+          "submittedAt": "2026-11-19T17:00:00.000Z"
+        }
+      ],
+      "reportedAt": "2026-11-19T16:00:00.000Z"
+    },
+    {
+      "id": "ef141900-308c-46b0-8e85-efd2e91c7154",
+      "type": "found",
+      "category": "Electronics",
+      "title": "Black samsung phone",
+      "description": "White cover",
+      "location": "Freida Brown Student Center",
+      "date": "2026-11-23",
+      "contactName": "Derrick Tuko",
+      "contactEmail": "dtuko@usiu.ac.ke",
+      "contactPhone": "0797628911",
+      "status": "open",
+      "image": "https://images.unsplash.com/photo-1512221684154-3a1f36dac982?auto=format&fit=crop&w=900&q=80",
+      "claims": [],
+      "securityCustody": {
+        "isDeposited": false
+      },
+      "reportedAt": "2026-11-23T16:36:04.742Z"
+    }
+  ]
+}

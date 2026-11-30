@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title || 'USIU-Africa CampusFind' %></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="icon" href="/images/usiu-logo.png" type="image/png" />
+</head>
+<body>
+
+<!-- ── Figma-style Navbar ── -->
+<nav class="navbar">
+  <div class="container nav-inner">
+
+    <!-- Brand -->
+    <a href="/" class="brand">
+      <div class="brand-logo-wrap">
+        <img src="/images/usiu-logo.png" alt="USIU-Africa" class="brand-logo-img" />
+      </div>
+      <div>
+        <span class="brand-title">Campus<span>Find</span></span>
+      </div>
+    </a>
+
+    <!-- Nav Links -->
+    <ul class="nav-menu">
+      <li><a href="/" class="nav-link <%= page==='home' ? 'active' : '' %>">Home</a></li>
+      <li><a href="/items" class="nav-link <%= page==='items' ? 'active' : '' %>">Browse Directory</a></li>
+      <li><a href="/#campus-zones" class="nav-link">Campus Zones</a></li>
+      <li><a href="/items?filter=custody" class="nav-link" title="View items deposited at campus security" style="display:inline-flex;align-items:center;gap:0.35rem;"><%- icon('shield', 15) %> Security Desk</a></li>
+      <% if (currentUser) { %>
+        <li><a href="/my-reports" class="nav-link <%= page==='my-reports' ? 'active' : '' %>">My Reports</a></li>
+      <% } else { %>
+        <li><a href="/#how-it-works" class="nav-link">How It Works</a></li>
+      <% } %>
+    </ul>
+
+    <!-- Nav Actions -->
+    <div class="nav-actions">
+      <% if (currentUser) { %>
+        <a href="/my-reports" class="nav-text-btn" title="Signed in as <%= currentUser.email %>" style="display:inline-flex;align-items:center;gap:0.35rem;">
+          <%- icon('user', 15) %> <%= currentUser.name.split(' ')[0] %>
+        </a>
+        <form method="POST" action="/logout" style="display:inline;margin:0;">
+          <button type="submit" class="nav-text-btn" style="background:none;border:none;cursor:pointer;font-family:inherit;padding:0;">
+            Sign Out
+          </button>
+        </form>
+      <% } else { %>
+        <a href="/login" class="nav-text-btn <%= page==='login' ? 'active' : '' %>">Sign In</a>
+        <a href="/signup" class="nav-text-btn <%= page==='signup' ? 'active' : '' %>">Sign Up</a>
+      <% } %>
+      <a href="/report" class="btn-nav-primary">Report Item</a>
+    </div>
+
+  </div>
+</nav>
