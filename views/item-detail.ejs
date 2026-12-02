@@ -1,58 +1,59 @@
 <%
   const catIcons = {Electronics:'smartphone',Clothing:'package',Accessories:'briefcase',Documents:'creditCard',Keys:'key',Stationery:'file',Bags:'briefcase',Jewelry:'sparkles',Books:'book',Other:'package'};
   const catIcon = catIcons[item.category] || 'package';
-  const cleanPhone = (item.contactPhone || '').replace(/[^0-9]/g, '').replace(/^0/, '254');
-  const whatsappUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(`Hello ${item.contactName}, I am contacting you from the USIU-Africa Lost & Found system regarding your report for "${item.title}".`)}`;
 %>
 <%- include('partials/header', { title: item.title + ' – CampusFind', page: 'items' }) %>
 
-<!-- Breadcrumb Header -->
-<div style="background:#FFFFFF;border-bottom:1px solid var(--border-light);padding:2rem 0;">
+<!-- Top Item Header Strip -->
+<section class="detail-hero-strip">
   <div class="container">
-    <div style="font-size:0.8rem;color:var(--text-muted);margin-bottom:0.5rem;">
-      <a href="/" style="color:var(--blue-primary);">Home</a> &rsaquo;
-      <a href="/items" style="color:var(--blue-primary);">Browse Items</a> &rsaquo;
+    <div class="detail-breadcrumb">
+      <a href="/">Home</a> &rsaquo;
+      <a href="/items">Browse Directory</a> &rsaquo;
       <span><%= item.title %></span>
     </div>
 
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;">
-      <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+    <div class="detail-header-row">
+      <div class="detail-badges-row">
         <span class="card-tag-pill tag-<%= item.type %>" style="position:static;"><%= item.type.toUpperCase() %></span>
         <% if (item.status === 'claimed') { %>
-          <span class="tag-claimed" style="position:static;background:#16A34A;display:inline-flex;align-items:center;gap:0.3rem;"><%- icon('check', 13) %> REUNITED &amp; VERIFIED</span>
+          <span class="detail-status-pill claimed"><%- icon('check', 13) %> Reunited &amp; Released</span>
         <% } else if (item.securityCustody && item.securityCustody.isDeposited) { %>
-          <span class="tag-claimed" style="position:static;background:#0284C7;display:inline-flex;align-items:center;gap:0.3rem;"><%- icon('shield', 13) %> IN CAMPUS SECURITY CUSTODY</span>
+          <span class="detail-status-pill custody"><%- icon('shield', 13) %> Held at Campus Security</span>
         <% } else { %>
-          <span class="badge-live" style="margin:0;">Open Report</span>
+          <span class="detail-status-pill open">Open Report</span>
         <% } %>
         <span class="category-badge"><%= item.category %></span>
       </div>
 
-      <!-- Poster Generator Quick Action -->
-      <a href="/items/<%= item.id %>/poster" class="btn-hero-found" style="padding:0.6rem 1.25rem;font-size:0.85rem;background:#0D2B45;display:inline-flex;align-items:center;gap:0.45rem;" target="_blank">
-        <%- icon('printer', 15) %> Generate Noticeboard Poster (with QR)
-      </a>
+      <div style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;">
+        <% if (isAdmin) { %>
+          <a href="/admin" class="btn-hero-found" style="padding:0.55rem 1.05rem;font-size:0.84rem;">
+            <%- icon('shield', 15) %> Manage in Admin Desk
+          </a>
+        <% } %>
+      </div>
     </div>
   </div>
-</div>
+</section>
 
-<div class="container">
+<div class="container" style="padding-bottom:3.5rem;">
 
-  <!-- Success Notifications -->
+  <!-- Status Alert Banner -->
   <div id="statusAlert" style="display:none;padding:1rem 1.25rem;border-radius:var(--radius-sm);margin-top:1.5rem;font-weight:600;"></div>
 
-  <!-- ══ SMART MATCH ALERT (If matches exist) ═══════════════ -->
+  <!-- Smart Match Alert -->
   <% if (potentialMatches && potentialMatches.length > 0) { %>
     <div class="smart-match-alert">
       <div class="sma-head">
         <div style="display:flex;align-items:center;gap:0.75rem;">
-          <span style="width:40px;height:40px;border-radius:10px;background:#DBEAFE;color:#1E40AF;display:inline-flex;align-items:center;justify-content:center;"><%- icon('target', 22) %></span>
+          <span style="width:40px;height:40px;border-radius:10px;background:#DBEAFE;color:#1E40AF;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;"><%- icon('target', 22) %></span>
           <div>
-            <h3 style="font-size:1.05rem;font-weight:800;color:#0D2B45;">
-              Smart Matcher Detected <%= potentialMatches.length %> Potential <%= item.type === 'lost' ? 'Found' : 'Lost' %> Match<%= potentialMatches.length!==1?'es':'' %>
+            <h3 style="font-size:1.02rem;font-weight:800;color:var(--usiu-blue);margin:0;">
+              Smart Matcher Found <%= potentialMatches.length %> Potential <%= item.type === 'lost' ? 'Found' : 'Lost' %> Match<%= potentialMatches.length!==1?'es':'' %>
             </h3>
             <p style="font-size:0.82rem;color:var(--text-muted);margin:0;">
-              Our algorithm analyzed building proximity, category, and descriptive keywords to find these matching reports.
+              Matched by campus zone, category, and item description.
             </p>
           </div>
         </div>
@@ -62,19 +63,17 @@
         <% potentialMatches.forEach(function(match) { %>
           <div class="match-item-card">
             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.5rem;">
-              <span class="match-score-badge">
-                <%= match.score %>% Similarity
-              </span>
+              <span class="match-score-badge"><%= match.score %>% Match</span>
               <span style="font-size:0.75rem;color:var(--text-muted);"><%= match.item.date %></span>
             </div>
-            <h4 style="font-size:0.95rem;font-weight:700;color:var(--navy-brand);margin-bottom:0.25rem;">
+            <h4 style="font-size:0.95rem;font-weight:700;color:var(--usiu-blue);margin-bottom:0.25rem;">
               <%= match.item.title %>
             </h4>
             <p style="font-size:0.82rem;color:var(--text-muted);line-height:1.45;margin-bottom:0.6rem;">
-              <span style="display:inline-flex;align-items:center;gap:0.25rem;"><%- icon('mapPin', 12) %> <%= match.item.location %></span> &bull; <%= match.item.description.slice(0, 90) %>...
+              <span style="display:inline-flex;align-items:center;gap:0.25rem;"><%- icon('mapPin', 12) %> <%= match.item.location %></span> &bull; <%= match.item.description.slice(0, 85) %>...
             </p>
             <a href="/items/<%= match.item.id %>" class="role-link" style="font-size:0.82rem;font-weight:700;">
-              Compare Details &amp; Contact &rarr;
+              View Item &rarr;
             </a>
           </div>
         <% }) %>
@@ -82,214 +81,176 @@
     </div>
   <% } %>
 
-  <div class="detail-grid">
+  <div class="detail-grid-modern">
 
-    <!-- Left Column: Image, Details & Handover -->
-    <div>
-      <div class="detail-img-box">
+    <!-- LEFT COLUMN: Photo, Description, Specs & Safe Collection Steps -->
+    <div class="detail-main-col">
+
+      <!-- Item Image Card -->
+      <div class="detail-photo-card">
         <% if (item.image) { %>
-          <a href="<%= item.image %>" target="_blank" rel="noopener noreferrer" title="View full-size image" style="display:block;width:100%;height:100%;">
+          <a href="<%= item.image %>" target="_blank" rel="noopener noreferrer" title="View full-size photo">
             <img src="<%= item.image %>" alt="<%= item.title %>" />
           </a>
         <% } else { %>
-          <div style="color:var(--text-subtle);"><%- icon(catIcon, 56) %></div>
+          <div class="detail-photo-placeholder">
+            <%- icon(catIcon, 56) %>
+            <span>No photo attached — verified via description &amp; security check</span>
+          </div>
         <% } %>
       </div>
 
-      <div class="detail-content-card">
-        <h1 class="detail-h1"><%= item.title %></h1>
-        <p style="font-size:1.05rem;color:var(--text-muted);line-height:1.7;margin-bottom:1.5rem;">
-          <%= item.description %>
-        </p>
+      <!-- Item Description & Specifications -->
+      <div class="detail-panel">
+        <h1 class="detail-title-modern"><%= item.title %></h1>
+        <p class="detail-desc-modern"><%= item.description %></p>
 
-        <!-- Security Custody Banner -->
         <% if (item.securityCustody && item.securityCustody.isDeposited) { %>
-          <div class="security-deposited-box">
-            <div style="color:#0369A1;margin-top:0.15rem;"><%- icon('shield', 28) %></div>
+          <div class="security-deposited-box" style="margin-bottom:1.5rem;">
+            <div style="color:#0369A1;margin-top:0.1rem;flex-shrink:0;"><%- icon('shield', 26) %></div>
             <div>
-              <strong style="color:#0C4A6E;font-size:0.95rem;display:block;">Deposited with USIU Campus Security</strong>
-              <div style="font-size:0.85rem;color:#0369A1;margin-top:0.2rem;">
-                <strong>Location:</strong> <%= item.securityCustody.station %><br/>
-                <strong>Handled by:</strong> <%= item.securityCustody.officer %><br/>
-                <strong>Status:</strong> Safely secured in the evidence locker ready for verified student collection.
+              <strong style="color:#0C4A6E;font-size:0.95rem;display:block;">Secured with USIU Campus Security</strong>
+              <div style="font-size:0.85rem;color:#0369A1;margin-top:0.2rem;line-height:1.5;">
+                <strong>Collection Desk:</strong> <%= item.securityCustody.station %><br/>
+                <strong>Status:</strong> Held safely in security custody for verified owner pickup.
               </div>
             </div>
           </div>
         <% } %>
 
-        <h3 style="font-family:var(--font-heading);font-size:1.1rem;color:var(--navy-brand);margin:1.5rem 0 0.75rem;">
-          Item Specification
-        </h3>
-
-        <table class="info-table-modern">
-          <tr>
-            <td>Campus Location</td>
-            <td><strong><%= item.location %></strong></td>
-          </tr>
-          <tr>
-            <td>Date Reported</td>
-            <td><%= item.date %></td>
-          </tr>
-          <tr>
-            <td>Category</td>
-            <td><%= item.category %></td>
-          </tr>
-          <tr>
-            <td>Report Type</td>
-            <td><%= item.type === 'lost' ? 'Lost Item (Missing)' : 'Found Item' %></td>
-          </tr>
-          <tr>
-            <td>Current Status</td>
-            <td><%= item.status === 'claimed' ? 'Claimed / Reunited' : 'Active (Unresolved)' %></td>
-          </tr>
-          <% if (item.verifiedOwner) { %>
-            <tr>
-              <td>Verified Owner</td>
-              <td><strong style="color:#16A34A;"><%= item.verifiedOwner %></strong></td>
-            </tr>
-          <% } %>
-        </table>
-
-        <!-- Claims Review Panel (If any claims submitted) -->
-        <% if (item.claims && item.claims.length > 0) { %>
-          <div class="claims-review-card">
-            <h4 style="font-family:var(--font-heading);font-size:1rem;color:var(--navy-brand);margin-bottom:0.75rem;display:flex;align-items:center;gap:0.4rem;">
-              <%- icon('lock', 16) %> Ownership Verification Claims (<%= item.claims.length %>)
-            </h4>
-
-            <% item.claims.forEach(function(c) { %>
-              <div class="claim-item-row <%= c.status %>">
-                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.4rem;">
-                  <strong><%= c.claimantName %> (<%= c.claimantId %>)</strong>
-                  <span class="badge-live" style="font-size:0.7rem;text-transform:uppercase;">
-                    <%= c.status %>
-                  </span>
-                </div>
-                <div style="font-size:0.82rem;color:var(--text-muted);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
-                  <span style="display:inline-flex;align-items:center;gap:0.3rem;"><%- icon('mail', 13) %> <%= c.claimantEmail %></span>
-                  <% if (c.claimantPhone) { %>
-                    <span style="display:inline-flex;align-items:center;gap:0.3rem;"><%- icon('phone', 13) %> <%= c.claimantPhone %></span>
-                  <% } %>
-                </div>
-                <div style="font-size:0.85rem;background:#FFF;border:1px solid #E2E8F0;padding:0.6rem;border-radius:4px;color:#1E293B;">
-                  <strong style="font-size:0.75rem;color:#64748B;display:block;text-transform:uppercase;">Secret Identifying Proof:</strong>
-                  <%= c.secretProof %>
-                </div>
-
-                <% if (c.status === 'pending' && canManage) { %>
-                  <div style="display:flex;gap:0.5rem;margin-top:0.6rem;">
-                    <form method="POST" action="/items/<%= item.id %>/claim-review" style="display:inline;">
-                      <input type="hidden" name="claimId" value="<%= c.claimId %>" />
-                      <input type="hidden" name="action" value="approve" />
-                      <button type="submit" class="btn-hero-found" style="padding:0.4rem 0.9rem;font-size:0.78rem;display:inline-flex;align-items:center;gap:0.3rem;" onclick="return confirm('Approve this claim? This marks the item as verified and reunited.')">
-                        <%- icon('check', 13) %> Approve Claim &amp; Release
-                      </button>
-                    </form>
-                    <form method="POST" action="/items/<%= item.id %>/claim-review" style="display:inline;">
-                      <input type="hidden" name="claimId" value="<%= c.claimId %>" />
-                      <input type="hidden" name="action" value="decline" />
-                      <button type="submit" class="btn-clear" style="padding:0.4rem 0.9rem;font-size:0.78rem;color:#DC2626;" onclick="return confirm('Decline this claim?')">
-                        Decline
-                      </button>
-                    </form>
-                  </div>
-                <% } else if (c.status === 'pending') { %>
-                  <div style="font-size:0.78rem;color:var(--text-muted);margin-top:0.4rem;">
-                    Awaiting review by the reporter or Campus Security.
-                  </div>
-                <% } else if (c.decisionNotes) { %>
-                  <div style="font-size:0.78rem;color:#16A34A;margin-top:0.4rem;">
-                    Note: <%= c.decisionNotes %>
-                  </div>
-                <% } %>
-              </div>
-            <% }) %>
+        <h3 class="detail-section-label">Item Details</h3>
+        <div class="detail-specs-grid">
+          <div class="spec-tile">
+            <span class="spec-kicker">Campus Location</span>
+            <strong class="spec-val"><%= item.location %></strong>
           </div>
-        <% } %>
-
+          <div class="spec-tile">
+            <span class="spec-kicker">Date Reported</span>
+            <strong class="spec-val"><%= item.date %></strong>
+          </div>
+          <div class="spec-tile">
+            <span class="spec-kicker">Category</span>
+            <strong class="spec-val"><%= item.category %></strong>
+          </div>
+          <div class="spec-tile">
+            <span class="spec-kicker">Current Status</span>
+            <strong class="spec-val" style="color:<%= item.status === 'claimed' ? '#16A34A' : 'var(--usiu-blue)' %>;">
+              <%= item.status === 'claimed' ? 'Released to Owner' : 'Active (Unclaimed)' %>
+            </strong>
+          </div>
+        </div>
       </div>
+
+      <!-- How Safe Collection Works (3-Step Flow) -->
+      <div class="detail-panel">
+        <h3 class="detail-section-label">How Safe Claim &amp; Collection Works</h3>
+        <div class="collection-steps-grid">
+          <div class="c-step">
+            <div class="c-step-num">1</div>
+            <div>
+              <strong>Submit Private Proof</strong>
+              <p>Provide a unique identifying detail (e.g. wallpaper, serial, contents). Only Campus Security Admin can see it.</p>
+            </div>
+          </div>
+          <div class="c-step">
+            <div class="c-step-num">2</div>
+            <div>
+              <strong>Admin Verification</strong>
+              <p>Our Security Admin verifies your proof against the physical item and approves the release.</p>
+            </div>
+          </div>
+          <div class="c-step">
+            <div class="c-step-num">3</div>
+            <div>
+              <strong>Collect with Passcode</strong>
+              <p>Present your <strong>Collection Passcode</strong> &amp; USIU ID at your chosen Security Desk to pick up your item.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
     </div>
 
-    <!-- Right Sidebar Contact & Verification Actions -->
-    <div>
+    <!-- RIGHT SIDEBAR: Privacy Notice, Digital Collection Pass & Claim Form -->
+    <aside class="detail-side-col">
 
-      <!-- Direct Contact Box -->
-      <div class="sidebar-box">
-        <h3 style="font-family:var(--font-heading);font-size:1.1rem;color:var(--navy-brand);margin-bottom:1rem;">
-          Contact Reporter
-        </h3>
-
-        <div style="display:flex;flex-direction:column;gap:1rem;font-size:0.92rem;margin-bottom:1.25rem;">
+      <!-- Privacy-First Notice Card (No personal details exposed) -->
+      <div class="sidebar-box privacy-shield-card">
+        <div class="privacy-shield-head">
+          <span class="privacy-icon-wrap"><%- icon('lock', 18) %></span>
           <div>
-            <div style="font-size:0.72rem;color:var(--text-muted);text-transform:uppercase;font-weight:700;">Reporter Name</div>
-            <strong><%= item.contactName %></strong>
+            <h3>Privacy Protected</h3>
+            <p>Personal details are hidden for campus safety</p>
           </div>
-
-          <div>
-            <div style="font-size:0.72rem;color:var(--text-muted);text-transform:uppercase;font-weight:700;">Official USIU Email</div>
-            <a href="mailto:<%= item.contactEmail %>?subject=<%= encodeURIComponent(`USIU Lost and Found: ${item.title}`) %>" style="color:var(--blue-primary);font-weight:600;">
-              <%= item.contactEmail %>
-            </a>
-          </div>
-
-          <% if (item.contactPhone) { %>
-            <div>
-              <div style="font-size:0.72rem;color:var(--text-muted);text-transform:uppercase;font-weight:700;">Phone / WhatsApp</div>
-              <a href="tel:<%= item.contactPhone %>" style="color:var(--blue-primary);font-weight:600;">
-                <%= item.contactPhone %>
-              </a>
-            </div>
-          <% } %>
         </div>
-
-        <!-- Quick Connect Buttons -->
-        <div style="display:flex;flex-direction:column;gap:0.6rem;">
-          <% if (item.contactPhone) { %>
-            <a href="<%= whatsappUrl %>" target="_blank" class="btn-hero-found" style="background:#25D366;box-shadow:none;justify-content:center;font-size:0.88rem;padding:0.7rem;display:inline-flex;align-items:center;gap:0.45rem;">
-              <%- icon('message', 16) %> Chat on WhatsApp
-            </a>
-          <% } %>
-          <a href="mailto:<%= item.contactEmail %>?subject=<%= encodeURIComponent(`USIU Lost and Found: ${item.title}`) %>" class="btn-clear" style="justify-content:center;font-size:0.88rem;padding:0.7rem;display:inline-flex;align-items:center;gap:0.45rem;">
-            <%- icon('mail', 16) %> Send University Email
-          </a>
-        </div>
+        <p style="font-size:0.84rem;color:var(--text-muted);line-height:1.55;margin:0.75rem 0 0;">
+          To protect students and staff, reporter names, emails, and phone numbers are never shown publicly. All handovers are verified and released through <strong>USIU Campus Security Admin</strong>.
+        </p>
       </div>
 
-      <!-- Secure Claim / Recovery Action Box -->
+      <!-- Logged-in User's Own Claim & Digital Collection Pass -->
+      <% if (myClaim) { %>
+        <div class="sidebar-box collection-pass-card status-<%= myClaim.status %>">
+          <div class="pass-header">
+            <span class="pass-badge">YOUR DIGITAL COLLECTION PASS</span>
+            <span class="pass-status-pill <%= myClaim.status %>">
+              <%= myClaim.status === 'approved' ? 'APPROVED FOR PICKUP' : (myClaim.status === 'declined' ? 'DECLINED' : 'PENDING ADMIN REVIEW') %>
+            </span>
+          </div>
+
+          <div class="pass-code-box">
+            <span class="pass-code-label">Collection Passcode</span>
+            <strong class="pass-code-value"><%= myClaim.pickupCode || 'CF-PENDING' %></strong>
+          </div>
+
+          <% if (collectionQr) { %>
+            <div class="pass-qr-wrap">
+              <img src="<%= collectionQr %>" alt="Collection QR Pass" />
+              <span>Show this QR + your USIU ID at the desk</span>
+            </div>
+          <% } %>
+
+          <div class="pass-meta">
+            <div><span>Collection Desk:</span> <strong><%= myClaim.pickupStation || 'Main Security Control Room' %></strong></div>
+            <div><span>Preferred Time:</span> <strong><%= myClaim.pickupWindow || '8:00 AM – 4:00 PM' %></strong></div>
+            <% if (myClaim.decisionNotes) { %>
+              <div style="margin-top:0.5rem;padding-top:0.5rem;border-top:1px dashed rgba(0,0,0,0.12);">
+                <span>Admin Note:</span> <strong><%= myClaim.decisionNotes %></strong>
+              </div>
+            <% } %>
+          </div>
+        </div>
+      <% } %>
+
+      <!-- Claim / Action Box -->
       <div class="sidebar-box">
-        <h3 style="font-family:var(--font-heading);font-size:1.1rem;color:var(--navy-brand);margin-bottom:1rem;">
-          Ownership &amp; Handover
+        <h3 style="font-family:var(--font-heading);font-size:1.05rem;color:var(--usiu-blue);margin-bottom:0.85rem;">
+          Claim or Collect Item
         </h3>
 
         <% if (item.status === 'open') { %>
           <% if (currentUser) { %>
-            <!-- Trigger Claim Modal Form -->
-            <button type="button" class="btn-hero-lost" style="width:100%;border:none;cursor:pointer;justify-content:center;margin-bottom:0.75rem;display:inline-flex;align-items:center;gap:0.45rem;" onclick="document.getElementById('claimFormBox').style.display='block';">
-              <%- icon('lock', 16) %> Submit Ownership Claim
-            </button>
+            <% if (!myClaim) { %>
+              <button type="button" class="btn-hero-found" style="width:100%;justify-content:center;margin-bottom:0.75rem;" onclick="var f=document.getElementById('claimFormBox');f.style.display=f.style.display==='none'?'block':'none';">
+                <%- icon('lock', 16) %> Claim This Item
+              </button>
+            <% } %>
 
-            <!-- Security Handover Trigger -->
-            <% if (!item.securityCustody || !item.securityCustody.isDeposited) { %>
-              <button type="button" class="btn-clear" style="width:100%;justify-content:center;margin-bottom:0.75rem;font-size:0.82rem;display:inline-flex;align-items:center;gap:0.4rem;" onclick="document.getElementById('securityBox').style.display='block';">
-                <%- icon('shield', 15) %> Handed over to Campus Security?
+            <% if (canManage && (!item.securityCustody || !item.securityCustody.isDeposited)) { %>
+              <button type="button" class="btn-clear" style="width:100%;justify-content:center;margin-bottom:0.75rem;font-size:0.82rem;display:inline-flex;align-items:center;gap:0.4rem;" onclick="var s=document.getElementById('securityBox');s.style.display=s.style.display==='none'?'block':'none';">
+                <%- icon('shield', 15) %> Log Handover to Security Desk
               </button>
             <% } %>
           <% } else { %>
-            <a href="/login?next=<%= encodeURIComponent('/items/' + item.id) %>" class="btn-hero-lost" style="width:100%;justify-content:center;margin-bottom:0.75rem;text-align:center;display:inline-flex;align-items:center;gap:0.45rem;">
-              <%- icon('lock', 16) %> Sign In to Submit Claim
+            <a href="/login?next=<%= encodeURIComponent('/items/' + item.id) %>" class="btn-hero-found" style="width:100%;justify-content:center;margin-bottom:0.75rem;text-align:center;">
+              <%- icon('lock', 16) %> Sign In to Claim Item
             </a>
-            <% if (!item.securityCustody || !item.securityCustody.isDeposited) { %>
-              <a href="/login?next=<%= encodeURIComponent('/items/' + item.id) %>" class="btn-clear" style="width:100%;justify-content:center;margin-bottom:0.75rem;font-size:0.82rem;display:inline-flex;align-items:center;gap:0.4rem;">
-                <%- icon('shield', 15) %> Sign In to Log Security Handover
-              </a>
-            <% } %>
           <% } %>
-
         <% } else { %>
-          <div style="background:#F0FDF4;border:1px solid #BBF7D0;color:#16A34A;padding:0.85rem;border-radius:6px;font-size:0.85rem;font-weight:600;margin-bottom:1rem;text-align:center;display:flex;align-items:center;justify-content:center;gap:0.4rem;">
-            <%- icon('check', 15) %> Item has been officially reclaimed and closed.
+          <div style="background:#F0FDF4;border:1px solid #BBF7D0;color:#15803D;padding:0.85rem;border-radius:8px;font-size:0.86rem;font-weight:600;margin-bottom:0.85rem;text-align:center;display:flex;align-items:center;justify-content:center;gap:0.4rem;">
+            <%- icon('check', 15) %> Item has been verified and released.
           </div>
-          <% if (canManage) { %>
+          <% if (isAdmin) { %>
             <form method="POST" action="/items/<%= item.id %>/reopen">
               <button type="submit" class="btn-clear" style="width:100%;justify-content:center;margin-bottom:0.75rem;">
                 Re-open Report
@@ -298,96 +259,104 @@
           <% } %>
         <% } %>
 
-        <!-- Printable poster shortcut -->
-        <a href="/items/<%= item.id %>/poster" target="_blank" class="btn-clear" style="width:100%;justify-content:center;margin-bottom:0.75rem;font-size:0.85rem;display:inline-flex;align-items:center;gap:0.4rem;">
-          <%- icon('printer', 15) %> Print Noticeboard Flyer
-        </a>
-
         <% if (canManage) { %>
-          <form method="POST" action="/items/<%= item.id %>/delete">
-            <button type="submit" style="width:100%;background:none;border:none;color:#DC2626;font-size:0.85rem;cursor:pointer;padding:0.5rem;text-align:center;" onclick="return confirm('Permanently delete this report?')">
+          <form method="POST" action="/items/<%= item.id %>/delete" style="margin-top:0.4rem;">
+            <button type="submit" style="width:100%;background:none;border:none;color:#DC2626;font-size:0.84rem;cursor:pointer;padding:0.45rem;text-align:center;" onclick="return confirm('Permanently delete this report?')">
               Delete this listing
             </button>
           </form>
         <% } %>
       </div>
 
-      <!-- Verification Claim Modal / Form Box (Hidden by default) -->
-      <div class="sidebar-box" id="claimFormBox" style="display:none;background:#FAFAFA;border:2px solid #0284C7;">
-        <h4 style="font-family:var(--font-heading);font-size:1rem;color:var(--navy-brand);margin-bottom:0.5rem;display:flex;align-items:center;gap:0.4rem;">
-          <%- icon('lock', 16) %> Ownership Verification Form
-        </h4>
-        <p style="font-size:0.78rem;color:var(--text-muted);margin-bottom:1rem;">
-          To prevent unauthorized pickups, describe unique secret identifying details known only to the true owner.
-        </p>
+      <!-- Private Claim Submission Form -->
+      <% if (currentUser && item.status === 'open' && !myClaim) { %>
+        <div class="sidebar-box" id="claimFormBox" style="display:none;background:#F8FAFC;border:2px solid var(--usiu-blue);">
+          <h4 style="font-family:var(--font-heading);font-size:1rem;color:var(--usiu-blue);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+            <%- icon('lock', 16) %> Private Ownership Verification
+          </h4>
+          <p style="font-size:0.79rem;color:var(--text-muted);margin-bottom:1rem;line-height:1.45;">
+            Claiming as <strong><%= currentUser.name %></strong> (<%= currentUser.studentId || currentUser.email %>). Your proof is private and only visible to Campus Security Admin.
+          </p>
 
-        <form method="POST" action="/items/<%= item.id %>/claim-request">
-          <div class="fg" style="margin-bottom:0.6rem;">
-            <label style="font-size:0.78rem;">Your Full Name *</label>
-            <input type="text" name="claimantName" value="<%= currentUser ? currentUser.name : '' %>" required style="padding:0.5rem;font-size:0.85rem;" placeholder="e.g. Jane Doe" />
-          </div>
-          <div class="fg" style="margin-bottom:0.6rem;">
-            <label style="font-size:0.78rem;">Student / Staff ID Number *</label>
-            <input type="text" name="claimantId" value="<%= currentUser ? currentUser.studentId : '' %>" required style="padding:0.5rem;font-size:0.85rem;" placeholder="USIU-123456" />
-          </div>
-          <div class="fg" style="margin-bottom:0.6rem;">
-            <label style="font-size:0.78rem;">Email Address *</label>
-            <input type="email" name="claimantEmail" value="<%= currentUser ? currentUser.email : '' %>" required style="padding:0.5rem;font-size:0.85rem;" placeholder="student@usiu.ac.ke" />
-          </div>
-          <div class="fg" style="margin-bottom:0.6rem;">
-            <label style="font-size:0.78rem;">Phone Number *</label>
-            <input type="tel" name="claimantPhone" required style="padding:0.5rem;font-size:0.85rem;" placeholder="07XX XXX XXX" />
-          </div>
-          <div class="fg" style="margin-bottom:1rem;">
-            <label style="font-size:0.78rem;">Secret Distinguishing Proof *</label>
-            <textarea name="secretProof" required rows="3" style="padding:0.5rem;font-size:0.85rem;" placeholder="e.g. Wallpaper image, lock passcode, specific scratches, hidden contents, serial code..."></textarea>
-          </div>
-          <div style="display:flex;gap:0.5rem;">
-            <button type="submit" class="btn-hero-lost" style="padding:0.6rem 1rem;font-size:0.82rem;">
-              Submit Verification
-            </button>
-            <button type="button" class="btn-clear" style="padding:0.6rem;" onclick="document.getElementById('claimFormBox').style.display='none';">
-              Close
-            </button>
-          </div>
-        </form>
-      </div>
+          <form method="POST" action="/items/<%= item.id %>/claim-request">
+            <div class="fg" style="margin-bottom:0.75rem;">
+              <label style="font-size:0.8rem;">Secret Distinguishing Proof *</label>
+              <textarea name="secretProof" required rows="3" style="padding:0.55rem;font-size:0.86rem;" placeholder="Describe unique details only the owner would know (e.g. wallpaper, sticker, contents, serial number)..."></textarea>
+            </div>
 
-      <!-- Campus Security Handover Box (Hidden by default) -->
-      <div class="sidebar-box" id="securityBox" style="display:none;background:#F0F9FF;border:2px solid #0284C7;">
-        <h4 style="font-family:var(--font-heading);font-size:1rem;color:#0C4A6E;margin-bottom:0.5rem;display:flex;align-items:center;gap:0.4rem;">
-          <%- icon('shield', 16) %> Transfer to Campus Security
-        </h4>
-        <p style="font-size:0.78rem;color:#0369A1;margin-bottom:1rem;">
-          Log handover to the official university security post so owners know where to collect it.
-        </p>
+            <div class="fg" style="margin-bottom:0.75rem;">
+              <label style="font-size:0.8rem;">Preferred Collection Desk *</label>
+              <select name="pickupStation" required style="padding:0.55rem;font-size:0.85rem;">
+                <option value="Administration Building – Main Security Control Room">Administration Building – Security Control</option>
+                <option value="Library and Information Center – Security Desk">Library – Security Desk</option>
+                <option value="Freida Brown Student Center – Reception Desk">Freida Brown Student Center Desk</option>
+                <option value="Main Gate Security Office">Main Gate Security Office</option>
+              </select>
+            </div>
 
-        <form method="POST" action="/items/<%= item.id %>/security-handover">
-          <div class="fg" style="margin-bottom:0.6rem;">
-            <label style="font-size:0.78rem;">Security Desk Station *</label>
-            <select name="station" required style="padding:0.5rem;font-size:0.85rem;">
-              <option value="Administration Building – Main Security Control Room">Administration Building – Security Control</option>
-              <option value="Library and Information Center – Security Desk">Library and Information Center – Security Desk</option>
-              <option value="Freida Brown Student Center – Reception Desk">Freida Brown Student Center – Reception Desk</option>
-              <option value="Main Gate Security Office">Main Gate Security Office</option>
-            </select>
-          </div>
-          <div class="fg" style="margin-bottom:1rem;">
-            <label style="font-size:0.78rem;">Security Officer Name / Badge</label>
-            <input type="text" name="officer" style="padding:0.5rem;font-size:0.85rem;" placeholder="e.g. Officer Kiprono" />
-          </div>
-          <div style="display:flex;gap:0.5rem;">
-            <button type="submit" class="btn-hero-found" style="padding:0.6rem 1rem;font-size:0.82rem;">
-              Log Security Handover
-            </button>
-            <button type="button" class="btn-clear" style="padding:0.6rem;" onclick="document.getElementById('securityBox').style.display='none';">
-              Cancel
-            </button>
-          </div>
-        </form>
-      </div>
+            <div class="fg" style="margin-bottom:0.75rem;">
+              <label style="font-size:0.8rem;">Preferred Collection Time *</label>
+              <select name="pickupWindow" required style="padding:0.55rem;font-size:0.85rem;">
+                <option value="Morning (8:00 AM – 12:00 PM)">Morning (8:00 AM – 12:00 PM)</option>
+                <option value="Afternoon (12:00 PM – 4:00 PM)">Afternoon (12:00 PM – 4:00 PM)</option>
+                <option value="Evening (4:00 PM – 7:00 PM)">Evening (4:00 PM – 7:00 PM)</option>
+              </select>
+            </div>
 
-    </div>
+            <div class="fg" style="margin-bottom:1rem;">
+              <label style="font-size:0.8rem;">Phone (Private — Admin Only)</label>
+              <input type="tel" name="claimantPhone" style="padding:0.55rem;font-size:0.85rem;" placeholder="07XX XXX XXX (optional)" />
+            </div>
+
+            <div style="display:flex;gap:0.5rem;">
+              <button type="submit" class="btn-hero-found" style="flex:1;justify-content:center;padding:0.65rem 1rem;font-size:0.84rem;">
+                Submit &amp; Get Passcode
+              </button>
+              <button type="button" class="btn-clear" style="padding:0.65rem 0.9rem;" onclick="document.getElementById('claimFormBox').style.display='none';">
+                Cancel
+              </button>
+            </div>
+          </form>
+        </div>
+      <% } %>
+
+      <!-- Campus Security Handover Box (Reporter / Admin only) -->
+      <% if (canManage && (!item.securityCustody || !item.securityCustody.isDeposited)) { %>
+        <div class="sidebar-box" id="securityBox" style="display:none;background:#F0F9FF;border:2px solid #0284C7;">
+          <h4 style="font-family:var(--font-heading);font-size:1rem;color:#0C4A6E;margin-bottom:0.5rem;display:flex;align-items:center;gap:0.4rem;">
+            <%- icon('shield', 16) %> Transfer to Campus Security
+          </h4>
+          <p style="font-size:0.78rem;color:#0369A1;margin-bottom:0.9rem;">
+            Log handover to the official university security post so the owner can collect it safely.
+          </p>
+
+          <form method="POST" action="/items/<%= item.id %>/security-handover">
+            <div class="fg" style="margin-bottom:0.65rem;">
+              <label style="font-size:0.78rem;">Security Desk Station *</label>
+              <select name="station" required style="padding:0.5rem;font-size:0.85rem;">
+                <option value="Administration Building – Main Security Control Room">Administration Building – Security Control</option>
+                <option value="Library and Information Center – Security Desk">Library and Information Center – Security Desk</option>
+                <option value="Freida Brown Student Center – Reception Desk">Freida Brown Student Center – Reception Desk</option>
+                <option value="Main Gate Security Office">Main Gate Security Office</option>
+              </select>
+            </div>
+            <div class="fg" style="margin-bottom:0.9rem;">
+              <label style="font-size:0.78rem;">Security Officer Name / Badge</label>
+              <input type="text" name="officer" style="padding:0.5rem;font-size:0.85rem;" placeholder="e.g. Officer Kiprono" />
+            </div>
+            <div style="display:flex;gap:0.5rem;">
+              <button type="submit" class="btn-hero-found" style="padding:0.6rem 1rem;font-size:0.82rem;">
+                Log Handover
+              </button>
+              <button type="button" class="btn-clear" style="padding:0.6rem;" onclick="document.getElementById('securityBox').style.display='none';">
+                Cancel
+              </button>
+            </div>
+          </form>
+        </div>
+      <% } %>
+
+    </aside>
 
   </div>
 </div>
@@ -397,9 +366,9 @@
     const params = new URLSearchParams(window.location.search);
     const msgs = {
       reported: { text: 'Report submitted and published to the directory.', bg: '#F0FDF4', color: '#16A34A' },
-      claimed: { text: 'Item marked as reunited and claimed.', bg: '#F0FDF4', color: '#16A34A' },
-      claim_submitted: { text: 'Your claim verification was submitted. The reporter or security officer will review your secret proof.', bg: '#EFF6FF', color: '#1E40AF' },
-      claim_reviewed: { text: 'Claim verification decision recorded successfully.', bg: '#F0FDF4', color: '#16A34A' },
+      claimed: { text: 'Item marked as reunited and released.', bg: '#F0FDF4', color: '#16A34A' },
+      claim_submitted: { text: 'Your claim and Collection Passcode have been generated! Campus Security Admin will verify your proof.', bg: '#EFF6FF', color: '#1E40AF' },
+      claim_reviewed: { text: 'Claim verification decision recorded.', bg: '#F0FDF4', color: '#16A34A' },
       security_handover: { text: 'Handover to Campus Security successfully logged.', bg: '#F0FDF4', color: '#16A34A' }
     };
     const key = params.get('success');

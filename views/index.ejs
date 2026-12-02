@@ -1,102 +1,107 @@
 <%- include('partials/header', { title: 'CampusFind – USIU-Africa Lost & Found', page: 'home' }) %>
 
-<!-- ══ FIGMA HERO SECTION ═════════════════════════════════ -->
-<section class="hero-section">
-  <div class="container hero-grid">
+<!-- ══ FULL-WIDTH HERO BANNER SLIDESHOW ═════════════════════ -->
+<section class="hero-banner" id="heroSlideshow" tabindex="0" aria-roledescription="carousel" aria-label="USIU-Africa CampusFind Slideshow">
 
-    <!-- Left Column: Copy & Actions -->
-    <div class="hero-left">
-      <div class="pill-badge">
+  <!-- Full-bleed Background Slides from public/uploads -->
+  <div class="hero-slides-track">
+    <% if (heroSlides && heroSlides.length > 0) { %>
+      <% heroSlides.forEach((slide, idx) => { %>
+        <div
+          class="hero-slide <%= idx === 0 ? 'active' : '' %>"
+          data-index="<%= idx %>"
+          data-kicker="<%= slide.kicker %>"
+          data-title="<%= slide.title %>"
+          data-desc="<%= slide.description %>"
+        >
+          <img src="<%= slide.src %>" alt="<%= slide.kicker %>" loading="<%= idx === 0 ? 'eager' : 'lazy' %>" />
+        </div>
+      <% }) %>
+    <% } %>
+    <div class="hero-banner-scrim"></div>
+  </div>
+
+  <!-- Foreground Content Overlay -->
+  <div class="container hero-banner-content">
+    <div class="hero-banner-inner">
+      <div class="hero-banner-kicker" id="heroSlideKicker">
         <span class="pill-dot"></span>
-        Trusted by your campus community &bull; USIU-Africa
+        <span><%= (heroSlides && heroSlides[0]) ? heroSlides[0].kicker : 'Trusted by your campus community • USIU-Africa' %></span>
       </div>
 
-      <h1 class="hero-heading">
-        Lost something?
-        <span class="text-blue">Let's find it.</span>
+      <h1 class="hero-banner-title" id="heroSlideTitle">
+        <%- ((heroSlides && heroSlides[0]) ? heroSlides[0].title : "Lost something?\nLet's find it.").replace(/\n/g, '<br>') %>
       </h1>
 
-      <p class="hero-subtitle">
-        CampusFind connects lost belongings with their owners—powered by smart algorithmic matching, campus security custody tracking, and instant notice generation.
+      <p class="hero-banner-subtitle" id="heroSlideDesc">
+        <%= (heroSlides && heroSlides[0]) ? heroSlides[0].description : 'CampusFind connects lost belongings with their owners—powered by smart algorithmic matching, campus security custody tracking, and instant notice generation.' %>
       </p>
 
       <div class="hero-ctas">
         <a href="/report?type=lost" class="btn-hero-lost">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="11" cy="11" r="8"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
           Report Lost Item
         </a>
         <a href="/report?type=found" class="btn-hero-found">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polyline points="20 6 9 17 4 12"></polyline>
           </svg>
           Report Found Item
         </a>
+        <a href="/items" class="btn-hero-outline">
+          Browse Directory &rarr;
+        </a>
       </div>
 
-      <div class="social-proof">
+      <div class="hero-banner-meta">
         <div class="avatar-group">
           <div class="avatar-pill av-1">AM</div>
           <div class="avatar-pill av-2">JK</div>
           <div class="avatar-pill av-3">SR</div>
         </div>
-        <div class="proof-text">
-          <strong><%= claimedCount %> items</strong> safely reunited this semester &nbsp;&bull;&nbsp;
-          <span style="color:#0284C7;font-weight:600;"><%= inCustodyCount %> in security custody</span>
+        <div class="hero-meta-text">
+          <strong><%= claimedCount %> items</strong> safely reunited &nbsp;&bull;&nbsp;
+          <span class="meta-gold"><%= inCustodyCount %> in security custody</span> &nbsp;&bull;&nbsp;
+          <span><%= lostCount + foundCount %> active reports</span>
         </div>
       </div>
     </div>
-
-    <!-- Right Column: Visual Orbit & Floating Cards -->
-    <div class="hero-visual">
-      <!-- Orbit circles -->
-      <div class="orbit-ring orbit-1"></div>
-      <div class="orbit-ring orbit-2"></div>
-
-      <!-- Center Shield Badge -->
-      <div class="center-shield">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-          <path d="m9 12 2 2 4-4"/>
-        </svg>
-        <div class="shield-badge-check"><%- icon('check', 14) %></div>
-      </div>
-
-      <!-- Floating Card 1: Top Right (Wallet found) -->
-      <div class="floating-card card-wallet">
-        <div class="fc-icon blue">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="2" y="5" width="20" height="14" rx="2"/>
-            <line x1="2" y1="10" x2="22" y2="10"/>
-          </svg>
-        </div>
-        <div>
-          <div class="fc-title">Wallet found</div>
-          <div class="fc-subtitle">Freida Brown Student Center · 12 min ago</div>
-        </div>
-      </div>
-
-      <!-- Floating Card 2: Bottom Left (ID matched) -->
-      <div class="floating-card card-id">
-        <div class="fc-icon green">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="4" width="18" height="16" rx="2"/>
-            <circle cx="9" cy="10" r="2"/>
-            <line x1="15" y1="8" x2="17" y2="8"/>
-            <line x1="15" y1="12" x2="17" y2="12"/>
-            <line x1="7" y1="16" x2="17" y2="16"/>
-          </svg>
-        </div>
-        <div>
-          <div class="fc-title">Smart Match Found</div>
-          <div class="fc-subtitle">85% similarity detected</div>
-        </div>
-      </div>
-    </div>
-
   </div>
+
+  <!-- Left / Right Circular Navigation Arrows -->
+  <% if (heroSlides && heroSlides.length > 1) { %>
+    <button type="button" class="hero-arrow prev" id="slidePrev" aria-label="Previous slide">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
+    </button>
+    <button type="button" class="hero-arrow next" id="slideNext" aria-label="Next slide">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="9 18 15 12 9 6"></polyline>
+      </svg>
+    </button>
+
+    <!-- Bottom Segmented Progress Bars -->
+    <div class="container hero-segments-wrap">
+      <div class="hero-segments" role="tablist" aria-label="Slideshow progress">
+        <% heroSlides.forEach((slide, idx) => { %>
+          <button
+            type="button"
+            class="hero-segment <%= idx === 0 ? 'active' : '' %>"
+            data-slide-to="<%= idx %>"
+            aria-label="Go to slide <%= idx + 1 %>"
+            aria-selected="<%= idx === 0 ? 'true' : 'false' %>"
+          >
+            <span class="hero-segment-fill"></span>
+          </button>
+        <% }) %>
+      </div>
+    </div>
+  <% } %>
+
 </section>
 
 <!-- ══ FLOATING STATS BAR (Figma elevated card) ════════════ -->

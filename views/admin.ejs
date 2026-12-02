@@ -1,0 +1,237 @@
+<%- include('partials/header', { title: 'Security Admin Desk – CampusFind', page: 'admin' }) %>
+
+<section class="admin-hero-bar">
+  <div class="container admin-hero-inner">
+    <div>
+      <div class="admin-badge-pill">
+        <%- icon('shield', 14) %> USIU-Africa Security Control
+      </div>
+      <h1>Admin Release &amp; Custody Desk</h1>
+      <p>Verify ownership proofs, issue collection passcodes, and release recovered belongings safely.</p>
+    </div>
+    <div class="admin-officer-chip">
+      <span>Signed in as</span>
+      <strong><%= currentUser.name %> (<%= currentUser.studentId || 'Security Admin' %>)</strong>
+    </div>
+  </div>
+</section>
+
+<div class="container" style="padding: 2rem 0 4rem;">
+
+  <% if (success === 'claim_approved' || success === 'released') { %>
+    <div class="alert alert-success" style="margin-bottom:1.5rem;padding:1rem 1.25rem;border-radius:10px;background:#F0FDF4;border:1px solid #BBF7D0;color:#15803D;font-weight:600;">
+      Item verified and officially released. Stats and directory have been updated.
+    </div>
+  <% } else if (success === 'claim_declined') { %>
+    <div class="alert" style="margin-bottom:1.5rem;padding:1rem 1.25rem;border-radius:10px;background:#FEF2F2;border:1px solid #FECACA;color:#B91C1C;font-weight:600;">
+      Claim declined. The item remains open for verified ownership.
+    </div>
+  <% } %>
+
+  <!-- Live Reported Item Stats -->
+  <div class="admin-stats-grid">
+    <div class="admin-stat-card primary">
+      <span class="admin-stat-label">Total Reported Items</span>
+      <strong class="admin-stat-num"><%= stats.totalReported %></strong>
+    </div>
+    <div class="admin-stat-card warn">
+      <span class="admin-stat-label">Pending Claims</span>
+      <strong class="admin-stat-num"><%= stats.pendingClaims %></strong>
+    </div>
+    <div class="admin-stat-card lost">
+      <span class="admin-stat-label">Open Lost Reports</span>
+      <strong class="admin-stat-num"><%= stats.openLost %></strong>
+    </div>
+    <div class="admin-stat-card found">
+      <span class="admin-stat-label">Open Found Reports</span>
+      <strong class="admin-stat-num"><%= stats.openFound %></strong>
+    </div>
+    <div class="admin-stat-card info">
+      <span class="admin-stat-label">In Security Custody</span>
+      <strong class="admin-stat-num"><%= stats.inCustody %></strong>
+    </div>
+    <div class="admin-stat-card success">
+      <span class="admin-stat-label">Released / Reunited</span>
+      <strong class="admin-stat-num"><%= stats.released %></strong>
+    </div>
+  </div>
+
+  <!-- Pending Ownership Claims Queue -->
+  <section class="admin-section">
+    <div class="admin-section-head">
+      <h2><%- icon('lock', 18) %> Pending Claims Awaiting Verification (<%= pendingClaims.length %>)</h2>
+      <p>Review the claimant's secret proof and verify their USIU ID before releasing the item.</p>
+    </div>
+
+    <% if (pendingClaims.length === 0) { %>
+      <div class="admin-empty-box">
+        No pending ownership claims right now. New claims submitted by students or staff will appear here.
+      </div>
+    <% } else { %>
+      <div class="admin-claims-grid">
+        <% pendingClaims.forEach(function(entry) { const item = entry.item; const c = entry.claim; %>
+          <div class="admin-claim-card">
+            <div class="admin-claim-top">
+              <div>
+                <span class="card-tag-pill tag-<%= item.type %>" style="position:static;"><%= item.type.toUpperCase() %></span>
+                <h3><a href="/items/<%= item.id %>"><%= item.title %></a></h3>
+                <span class="admin-item-loc"><%- icon('mapPin', 13) %> <%= item.location %> &bull; <%= item.category %></span>
+              </div>
+              <div class="admin-passcode-chip">
+                <span>Passcode</span>
+                <strong><%= c.pickupCode || 'CF-WAIT' %></strong>
+              </div>
+            </div>
+
+            <div class="admin-claimant-meta">
+              <div><span>Claimant:</span> <strong><%= c.claimantName %> (<%= c.claimantId %>)</strong></div>
+              <div><span>Email:</span> <strong><%= c.claimantEmail %></strong></div>
+              <% if (c.claimantPhone) { %>
+                <div><span>Phone:</span> <strong><%= c.claimantPhone %></strong></div>
+              <% } %>
+              <div><span>Pickup Desk:</span> <strong><%= c.pickupStation || 'Main Security Control Room' %></strong></div>
+              <div><span>Time Window:</span> <strong><%= c.pickupWindow || 'Anytime' %></strong></div>
+            </div>
+
+            <div class="admin-proof-box">
+              <span>Secret Identifying Proof Submitted:</span>
+              <p><%= c.secretProof %></p>
+            </div>
+
+            <div class="admin-claim-actions">
+              <form method="POST" action="/items/<%= item.id %>/claim-review">
+                <input type="hidden" name="claimId" value="<%= c.claimId %>" />
+                <input type="hidden" name="action" value="approve" />
+                <input type="hidden" name="redirectTo" value="/admin?success=claim_approved" />
+                <button type="submit" class="btn-hero-found" style="padding:0.6rem 1.1rem;font-size:0.84rem;" onclick="return confirm('Verify proof and release this item to <%= c.claimantName %>?')">
+                  <%- icon('check', 15) %> Verify &amp; Release Item
+                </button>
+              </form>
+
+              <form method="POST" action="/items/<%= item.id %>/claim-review">
+                <input type="hidden" name="claimId" value="<%= c.claimId %>" />
+                <input type="hidden" name="action" value="decline" />
+                <input type="hidden" name="redirectTo" value="/admin?success=claim_declined" />
+                <button type="submit" class="btn-clear" style="padding:0.6rem 1rem;font-size:0.84rem;color:#DC2626;" onclick="return confirm('Decline this claim?')">
+                  Decline
+                </button>
+              </form>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+  </section>
+
+  <!-- Full Reported Items Registry -->
+  <section class="admin-section">
+    <div class="admin-section-head" style="display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;flex-wrap:wrap;">
+      <div>
+        <h2><%- icon('package', 18) %> All Reported Items (<%= items.length %>)</h2>
+        <p>Complete campus log with private reporter contact info and direct desk release controls.</p>
+      </div>
+      <input
+        type="search"
+        id="adminItemSearch"
+        class="f-input"
+        placeholder="Filter by item, location, or reporter..."
+        style="min-width:260px;max-width:340px;"
+      />
+    </div>
+
+    <div class="admin-table-wrap">
+      <table class="admin-table" id="adminItemsTable">
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th>Type</th>
+            <th>Location &amp; Date</th>
+            <th>Reporter (Private)</th>
+            <th>Status</th>
+            <th>Release / Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% items.forEach(function(item) { %>
+            <tr data-search="<%= (item.title + ' ' + item.location + ' ' + item.category + ' ' + (item.contactName || '') + ' ' + (item.contactEmail || '')).toLowerCase() %>">
+              <td>
+                <a href="/items/<%= item.id %>" style="font-weight:700;color:var(--usiu-blue);"><%= item.title %></a>
+                <div style="font-size:0.78rem;color:var(--text-muted);"><%= item.category %></div>
+              </td>
+              <td>
+                <span class="card-tag-pill tag-<%= item.type %>" style="position:static;"><%= item.type.toUpperCase() %></span>
+              </td>
+              <td>
+                <div style="font-weight:600;"><%= item.location %></div>
+                <div style="font-size:0.78rem;color:var(--text-muted);"><%= item.date %></div>
+              </td>
+              <td>
+                <div style="font-weight:600;"><%= item.contactName %></div>
+                <div style="font-size:0.78rem;color:var(--text-muted);"><%= item.contactEmail %></div>
+                <% if (item.contactPhone) { %>
+                  <div style="font-size:0.78rem;color:var(--text-muted);"><%= item.contactPhone %></div>
+                <% } %>
+              </td>
+              <td>
+                <% if (item.status === 'claimed') { %>
+                  <span class="detail-status-pill claimed">Released</span>
+                  <% if (item.verifiedOwner) { %>
+                    <div style="font-size:0.75rem;color:#15803D;margin-top:0.25rem;">To: <%= item.verifiedOwner %></div>
+                  <% } %>
+                <% } else if (item.securityCustody && item.securityCustody.isDeposited) { %>
+                  <span class="detail-status-pill custody">In Custody</span>
+                <% } else { %>
+                  <span class="detail-status-pill open">Open</span>
+                <% } %>
+              </td>
+              <td>
+                <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">
+                  <a href="/items/<%= item.id %>" class="btn-clear" style="padding:0.4rem 0.7rem;font-size:0.78rem;">View</a>
+                  <% if (item.status === 'open') { %>
+                    <button
+                      type="button"
+                      class="btn-hero-found"
+                      style="padding:0.4rem 0.75rem;font-size:0.78rem;"
+                      onclick="var box=document.getElementById('release-<%= item.id %>');box.style.display=box.style.display==='none'?'block':'none';"
+                    >
+                      Direct Release
+                    </button>
+                  <% } %>
+                </div>
+
+                <% if (item.status === 'open') { %>
+                  <form method="POST" action="/admin/items/<%= item.id %>/release" id="release-<%= item.id %>" style="display:none;margin-top:0.65rem;padding:0.65rem;background:#F8FAFC;border:1px solid var(--border-light);border-radius:8px;min-width:220px;">
+                    <input type="text" name="recipientName" required placeholder="Collector Full Name" class="f-input" style="width:100%;padding:0.4rem 0.55rem;font-size:0.8rem;margin-bottom:0.4rem;" />
+                    <input type="text" name="recipientId" required placeholder="USIU ID Number" class="f-input" style="width:100%;padding:0.4rem 0.55rem;font-size:0.8rem;margin-bottom:0.45rem;" />
+                    <button type="submit" class="btn-hero-found" style="width:100%;justify-content:center;padding:0.45rem;font-size:0.78rem;">
+                      Confirm ID &amp; Release
+                    </button>
+                  </form>
+                <% } %>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  (function () {
+    var input = document.getElementById('adminItemSearch');
+    var table = document.getElementById('adminItemsTable');
+    if (!input || !table) return;
+    var rows = Array.prototype.slice.call(table.querySelectorAll('tbody tr'));
+    input.addEventListener('input', function () {
+      var q = input.value.trim().toLowerCase();
+      rows.forEach(function (row) {
+        var hay = row.getAttribute('data-search') || '';
+        row.style.display = (!q || hay.indexOf(q) !== -1) ? '' : 'none';
+      });
+    });
+  })();
+</script>
+
+<%- include('partials/footer') %>

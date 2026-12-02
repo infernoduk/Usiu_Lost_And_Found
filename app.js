@@ -67,11 +67,13 @@ app.use(session({
 app.use((req, res, next) => {
   res.locals.icon = renderIcon;
   res.locals.currentUser = null;
+  res.locals.isAdmin = false;
   if (req.session && req.session.userId) {
     const user = findUserById(req.session.userId);
     if (user) {
       const { salt, passwordHash, ...safeUser } = user;
       res.locals.currentUser = safeUser;
+      res.locals.isAdmin = isAdminUser(safeUser);
     } else {
       delete req.session.userId;
     }
@@ -92,11 +94,31 @@ function requireAuth(req, res, next) {
   return res.redirect(`/login?next=${encodeURIComponent(nextUrl)}&info=auth_required`);
 }
 
+function isAdminUser(user) {
+  if (!user) return false;
+  return user.role === 'Staff' || user.role === 'Admin' || (user.email && user.email.toLowerCase() === 'security@usiu.ac.ke');
+}
+
+function requireAdmin(req, res, next) {
+  if (!res.locals.currentUser) {
+    return res.redirect(`/login?next=${encodeURIComponent(req.originalUrl)}&info=auth_required`);
+  }
+  if (!isAdminUser(res.locals.currentUser)) {
+    return res.status(403).render('404', { message: 'Access restricted to Campus Security Administrators.' });
+  }
+  return next();
+}
+
 function canManageItem(user, item) {
   if (!user || !item) return false;
-  if (user.role === 'Staff') return true;
+  if (isAdminUser(user)) return true;
   if (item.userId && item.userId === user.id) return true;
   return Boolean(item.contactEmail && item.contactEmail.toLowerCase() === user.email.toLowerCase());
+}
+
+function generatePickupCode() {
+  const num = Math.floor(1000 + Math.random() * 9000);
+  return `CF-${num}`;
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -292,6 +314,53 @@ app.get('/my-reports', requireAuth, (req, res) => {
 
 // ── ROUTES ────────────────────────────────────────────────────────────────────
 
+function getHeroSlides() {
+  try {
+    if (!fs.existsSync(UPLOADS_DIR)) return [];
+    const files = fs.readdirSync(UPLOADS_DIR)
+      .filter(file => /\.(jpe?g|png|webp|gif)$/i.test(file))
+      .sort((a, b) => a.localeCompare(b));
+
+    const presets = {
+      library: {
+        kicker: 'USIU-Africa Main Library & Study Zones',
+        title: "Lost something?\nLet's find it.",
+        description: 'CampusFind connects lost belongings with their owners—powered by smart algorithmic matching, campus security custody tracking, and instant notice generation.'
+      },
+      'student 2': {
+        kicker: 'Verified Campus Custody & Claims',
+        title: 'Safe, verified\nitem returns.',
+        description: 'Items turned in to the USIU-Africa Security Desk are logged with custody tracking and secret-proof ownership verification so belongings reach their rightful owner.'
+      },
+      students: {
+        kicker: 'Built for the USIU-Africa Community',
+        title: 'Report, match,\nand reunite fast.',
+        description: 'Search live campus records by building zone, generate printable A4 QR noticeboard flyers, and get instant smart match alerts.'
+      }
+    };
+
+    return files.map(file => {
+      const baseName = path.basename(file, path.extname(file))
+        .replace(/[_-]+/g, ' ')
+        .trim();
+      const key = baseName.toLowerCase();
+      const preset = presets[key];
+      const fallbackLabel = baseName
+        ? baseName.replace(/\b\w/g, ch => ch.toUpperCase())
+        : 'USIU-Africa Campus';
+
+      return {
+        src: `/uploads/${encodeURIComponent(file)}`,
+        kicker: preset ? preset.kicker : `${fallbackLabel} • USIU-Africa`,
+        title: preset ? preset.title : `Lost something?\nLet's find it.`,
+        description: preset ? preset.description : 'CampusFind connects lost belongings with their owners across USIU-Africa—powered by smart matching and campus security custody.'
+      };
+    });
+  } catch (err) {
+    return [];
+  }
+}
+
 // Home / Dashboard
 app.get('/', (req, res) => {
   const items = getItems();
@@ -303,6 +372,7 @@ app.get('/', (req, res) => {
     .sort((a, b) => new Date(b.reportedAt) - new Date(a.reportedAt))
     .slice(0, 6);
   const campusZones = getCampusZones(items);
+  const heroSlides = getHeroSlides();
 
   res.render('index', {
     lostCount,
@@ -311,7 +381,8 @@ app.get('/', (req, res) => {
     inCustodyCount,
     recent,
     totalItems: items.length,
-    campusZones
+    campusZones,
+    heroSlides
   });
 });
 
@@ -362,8 +433,8 @@ app.get('/items', (req, res) => {
   });
 });
 
-// Item Detail View with Smart Matcher
-app.get('/items/:id', (req, res) => {
+// Item Detail View with Smart Matcher (Privacy-Protected)
+app.get('/items/:id', async (req, res) => {
   const items = getItems();
   const item = items.find(i => i.id === req.params.id);
   if (!item) return res.status(404).render('404', { message: 'Item report not found.' });
@@ -371,11 +442,37 @@ app.get('/items/:id', (req, res) => {
   // Compute smart matching suggestions
   const potentialMatches = findMatches(item, items);
   const canManage = canManageItem(res.locals.currentUser, item);
+  const user = res.locals.currentUser;
+
+  // Only expose the logged-in user's own claim & digital collection pass
+  let myClaim = null;
+  let collectionQr = null;
+  if (user && Array.isArray(item.claims)) {
+    myClaim = item.claims.find(c =>
+      (c.userId && c.userId === user.id) ||
+      (c.claimantEmail && c.claimantEmail.toLowerCase() === user.email.toLowerCase())
+    ) || null;
+
+    if (myClaim && myClaim.pickupCode) {
+      try {
+        const passPayload = `USIU-CAMPUSFIND|ITEM:${item.id}|CODE:${myClaim.pickupCode}|DESK:${myClaim.pickupStation || 'Security Desk'}`;
+        collectionQr = await QRCode.toDataURL(passPayload, {
+          width: 180,
+          margin: 1,
+          color: { dark: '#003366', light: '#FFFFFF' }
+        });
+      } catch (e) {
+        collectionQr = null;
+      }
+    }
+  }
 
   res.render('item-detail', {
     item,
     potentialMatches,
-    canManage
+    canManage,
+    myClaim,
+    collectionQr
   });
 });
 
@@ -481,19 +578,23 @@ app.post('/items/:id/claim-request', requireAuth, (req, res) => {
   const idx = items.findIndex(i => i.id === req.params.id);
   if (idx === -1) return res.status(404).json({ error: 'Item not found' });
 
-  const { claimantName, claimantId, claimantEmail, claimantPhone, secretProof } = req.body;
-  if (!claimantName || !claimantEmail || !secretProof) {
+  const user = res.locals.currentUser;
+  const { secretProof, pickupStation, pickupWindow, claimantPhone } = req.body;
+  if (!secretProof || !secretProof.trim()) {
     return res.redirect(`/items/${req.params.id}?error=missing_claim_fields`);
   }
 
   const claim = {
     claimId: 'clm-' + Date.now().toString().slice(-6),
-    userId: res.locals.currentUser.id,
-    claimantName: claimantName.trim(),
-    claimantId: claimantId ? claimantId.trim() : (res.locals.currentUser.studentId || 'USIU Student/Staff'),
-    claimantEmail: claimantEmail.trim(),
+    userId: user.id,
+    claimantName: user.name,
+    claimantId: user.studentId || 'USIU Member',
+    claimantEmail: user.email,
     claimantPhone: claimantPhone ? claimantPhone.trim() : '',
     secretProof: secretProof.trim(),
+    pickupStation: pickupStation || (items[idx].securityCustody && items[idx].securityCustody.station) || 'Administration Building – Main Security Control Room',
+    pickupWindow: pickupWindow || 'Morning (8:00 AM – 12:00 PM)',
+    pickupCode: generatePickupCode(),
     status: 'pending',
     submittedAt: new Date().toISOString()
   };
@@ -505,28 +606,30 @@ app.post('/items/:id/claim-request', requireAuth, (req, res) => {
   res.redirect(`/items/${req.params.id}?success=claim_submitted`);
 });
 
-// ── Review Claim Verification (Approve / Reject) ──────────────────────────────
-app.post('/items/:id/claim-review', requireAuth, (req, res) => {
+// ── Review Claim Verification (Admin Release / Decline) ───────────────────────
+app.post('/items/:id/claim-review', requireAdmin, (req, res) => {
   const items = getItems();
   const itemIdx = items.findIndex(i => i.id === req.params.id);
   if (itemIdx === -1) return res.status(404).json({ error: 'Item not found' });
 
   const item = items[itemIdx];
-  if (!canManageItem(res.locals.currentUser, item)) {
-    return res.status(403).render('404', { message: 'Only the item reporter or Campus Security Staff can review claims.' });
-  }
-
-  const { claimId, action, notes } = req.body;
+  const { claimId, action, notes, redirectTo } = req.body;
 
   if (!item.claims) item.claims = [];
   const claimIdx = item.claims.findIndex(c => c.claimId === claimId);
 
   if (claimIdx !== -1) {
     if (action === 'approve') {
+      if (!item.claims[claimIdx].pickupCode) {
+        item.claims[claimIdx].pickupCode = generatePickupCode();
+      }
       item.claims[claimIdx].status = 'approved';
-      item.claims[claimIdx].decisionNotes = notes || 'Ownership verified through distinguishing proof.';
+      item.claims[claimIdx].decisionNotes = notes || 'Verified by Campus Security Admin. Ready for collection with USIU ID and passcode.';
+      item.claims[claimIdx].approvedAt = new Date().toISOString();
+      item.claims[claimIdx].approvedBy = res.locals.currentUser.name;
       item.status = 'claimed';
       item.claimedAt = new Date().toISOString();
+      item.releasedBy = res.locals.currentUser.name;
       item.verifiedOwner = item.claims[claimIdx].claimantName;
     } else {
       item.claims[claimIdx].status = 'declined';
@@ -535,7 +638,58 @@ app.post('/items/:id/claim-review', requireAuth, (req, res) => {
     saveItems(items);
   }
 
-  res.redirect(`/items/${req.params.id}?success=claim_reviewed`);
+  const dest = getSafeRedirect(redirectTo, `/items/${req.params.id}?success=claim_reviewed`);
+  res.redirect(dest);
+});
+
+// ── Admin Security Desk Dashboard ─────────────────────────────────────────────
+app.get('/admin', requireAdmin, (req, res) => {
+  const items = getItems();
+  const sortedItems = [...items].sort((a, b) => new Date(b.reportedAt) - new Date(a.reportedAt));
+
+  const pendingClaims = [];
+  sortedItems.forEach(item => {
+    if (Array.isArray(item.claims)) {
+      item.claims.forEach(claim => {
+        if (claim.status === 'pending') {
+          pendingClaims.push({ item, claim });
+        }
+      });
+    }
+  });
+
+  const stats = {
+    totalReported: items.length,
+    openLost: items.filter(i => i.type === 'lost' && i.status === 'open').length,
+    openFound: items.filter(i => i.type === 'found' && i.status === 'open').length,
+    pendingClaims: pendingClaims.length,
+    inCustody: items.filter(i => i.securityCustody && i.securityCustody.isDeposited && i.status === 'open').length,
+    released: items.filter(i => i.status === 'claimed').length
+  };
+
+  res.render('admin', {
+    items: sortedItems,
+    pendingClaims,
+    stats,
+    success: req.query.success || null
+  });
+});
+
+// Admin Direct Release (for items handed over at desk without online claim)
+app.post('/admin/items/:id/release', requireAdmin, (req, res) => {
+  const items = getItems();
+  const idx = items.findIndex(i => i.id === req.params.id);
+  if (idx === -1) return res.status(404).render('404', { message: 'Item not found.' });
+
+  const { recipientName, recipientId, notes } = req.body;
+  items[idx].status = 'claimed';
+  items[idx].claimedAt = new Date().toISOString();
+  items[idx].releasedBy = res.locals.currentUser.name;
+  items[idx].verifiedOwner = recipientName ? `${recipientName.trim()} (${recipientId ? recipientId.trim() : 'ID Verified'})` : 'Verified at Security Desk';
+  items[idx].releaseNotes = notes ? notes.trim() : 'Released directly at Campus Security Desk after ID verification.';
+  saveItems(items);
+
+  res.redirect('/admin?success=released');
 });
 
 // ── Official Campus Security Handover (POST) ──────────────────────────────────

@@ -26,35 +26,55 @@
       </div>
     </a>
 
-    <!-- Nav Links -->
-    <ul class="nav-menu">
-      <li><a href="/" class="nav-link <%= page==='home' ? 'active' : '' %>">Home</a></li>
-      <li><a href="/items" class="nav-link <%= page==='items' ? 'active' : '' %>">Browse Directory</a></li>
-      <li><a href="/#campus-zones" class="nav-link">Campus Zones</a></li>
-      <li><a href="/items?filter=custody" class="nav-link" title="View items deposited at campus security" style="display:inline-flex;align-items:center;gap:0.35rem;"><%- icon('shield', 15) %> Security Desk</a></li>
-      <% if (currentUser) { %>
-        <li><a href="/my-reports" class="nav-link <%= page==='my-reports' ? 'active' : '' %>">My Reports</a></li>
-      <% } else { %>
-        <li><a href="/#how-it-works" class="nav-link">How It Works</a></li>
-      <% } %>
-    </ul>
+    <!-- Mobile Menu Toggle (visible on mobile & small devices) -->
+    <button type="button" id="navToggle" class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="navDrawer">
+      <svg class="nav-toggle-icon icon-open" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="3" y1="6" x2="21" y2="6"></line>
+        <line x1="3" y1="12" x2="21" y2="12"></line>
+        <line x1="3" y1="18" x2="21" y2="18"></line>
+      </svg>
+      <svg class="nav-toggle-icon icon-close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+      <span class="nav-toggle-label">Menu</span>
+    </button>
 
-    <!-- Nav Actions -->
-    <div class="nav-actions">
-      <% if (currentUser) { %>
-        <a href="/my-reports" class="nav-text-btn" title="Signed in as <%= currentUser.email %>" style="display:inline-flex;align-items:center;gap:0.35rem;">
-          <%- icon('user', 15) %> <%= currentUser.name.split(' ')[0] %>
-        </a>
-        <form method="POST" action="/logout" style="display:inline;margin:0;">
-          <button type="submit" class="nav-text-btn" style="background:none;border:none;cursor:pointer;font-family:inherit;padding:0;">
-            Sign Out
-          </button>
-        </form>
-      <% } else { %>
-        <a href="/login" class="nav-text-btn <%= page==='login' ? 'active' : '' %>">Sign In</a>
-        <a href="/signup" class="nav-text-btn <%= page==='signup' ? 'active' : '' %>">Sign Up</a>
-      <% } %>
-      <a href="/report" class="btn-nav-primary">Report Item</a>
+    <!-- Collapsible Nav Drawer (mobile-first) / Horizontal Nav (desktop) -->
+    <div id="navDrawer" class="nav-collapse">
+      <!-- Nav Links -->
+      <ul class="nav-menu">
+        <li><a href="/" class="nav-link <%= page==='home' ? 'active' : '' %>">Home</a></li>
+        <li><a href="/items" class="nav-link <%= page==='items' ? 'active' : '' %>">Browse Directory</a></li>
+        <li><a href="/#campus-zones" class="nav-link">Campus Zones</a></li>
+        <li><a href="/items?filter=custody" class="nav-link" title="View items deposited at campus security" style="display:inline-flex;align-items:center;gap:0.35rem;"><%- icon('shield', 15) %> Security Desk</a></li>
+        <% if (currentUser) { %>
+          <li><a href="/my-reports" class="nav-link <%= page==='my-reports' ? 'active' : '' %>">My Reports</a></li>
+        <% } else { %>
+          <li><a href="/#how-it-works" class="nav-link">How It Works</a></li>
+        <% } %>
+        <% if (isAdmin) { %>
+          <li><a href="/admin" class="nav-link <%= page==='admin' ? 'active' : '' %>" style="color:var(--usiu-gold);font-weight:700;">Admin Desk</a></li>
+        <% } %>
+      </ul>
+
+      <!-- Nav Actions -->
+      <div class="nav-actions">
+        <% if (currentUser) { %>
+          <a href="/my-reports" class="nav-text-btn" title="Signed in as <%= currentUser.email %>" style="display:inline-flex;align-items:center;gap:0.35rem;">
+            <%- icon('user', 15) %> <%= currentUser.name.split(' ')[0] %>
+          </a>
+          <form method="POST" action="/logout" class="nav-logout-form">
+            <button type="submit" class="nav-text-btn nav-logout-btn">
+              Sign Out
+            </button>
+          </form>
+        <% } else { %>
+          <a href="/login" class="nav-text-btn <%= page==='login' ? 'active' : '' %>">Sign In</a>
+          <a href="/signup" class="nav-text-btn <%= page==='signup' ? 'active' : '' %>">Sign Up</a>
+        <% } %>
+        <a href="/report" class="btn-nav-primary">Report Item</a>
+      </div>
     </div>
 
   </div>

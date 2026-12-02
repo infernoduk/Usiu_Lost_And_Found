@@ -17,39 +17,6 @@
       "reportedAt": "2026-11-20T09:15:00.000Z"
     },
     {
-      "id": "a1b2c3d4-0007",
-      "type": "found",
-      "category": "Electronics",
-      "title": "Black Samsung Smartphone in Blue Case",
-      "description": "Found a black Samsung Galaxy phone with a cracked screen protector and a navy blue silicon cover near study carrel #14 in the Library and Information Center.",
-      "location": "Library and Information Center",
-      "date": "2026-11-20",
-      "contactName": "Library Security Desk",
-      "contactEmail": "library@usiu.ac.ke",
-      "contactPhone": "0700 000 004",
-      "status": "open",
-      "image": "https://images.unsplash.com/photo-1550918086-46846bda2bd6?auto=format&fit=crop&w=900&q=80",
-      "securityCustody": {
-        "isDeposited": true,
-        "station": "Library and Information Center – Security Desk",
-        "officer": "Officer Wanjiku (Badge #USIU-SEC-104)",
-        "timestamp": "2026-11-20T11:00:00.000Z"
-      },
-      "claims": [
-        {
-          "claimId": "clm-901",
-          "claimantName": "Amara Osei",
-          "claimantId": "USIU-662314",
-          "claimantEmail": "amara.osei@usiu.ac.ke",
-          "claimantPhone": "0712 345 678",
-          "secretProof": "Phone lock screen is a photo of a ginger cat named Simba. Passcode starts with 2024. Blue case has a faint cat sticker on bottom right.",
-          "status": "pending",
-          "submittedAt": "2026-11-20T14:20:00.000Z"
-        }
-      ],
-      "reportedAt": "2026-11-20T10:30:00.000Z"
-    },
-    {
       "id": "a1b2c3d4-0002",
       "type": "found",
       "category": "Accessories",

@@ -6,12 +6,12 @@ function calculateSimilarity(itemA, itemB) {
 
   let score = 0;
 
-  // 1. Category match (35 pts)
+  // 1. Category match 
   if (itemA.category && itemB.category && itemA.category.toLowerCase() === itemB.category.toLowerCase()) {
     score += 35;
   }
 
-  // 2. Location match (20 pts)
+  // 2. Location match 
   const locA = (itemA.location || '').toLowerCase();
   const locB = (itemB.location || '').toLowerCase();
   if (locA && locB) {
@@ -32,7 +32,7 @@ function calculateSimilarity(itemA, itemB) {
     }
   }
 
-  // 3. Keyword / text similarity in title & description (45 pts)
+  // 3. Keyword / text similarity in title & description 
   const stopWords = new Set([
     'the', 'and', 'for', 'with', 'from', 'this', 'that', 'have', 'has', 'near',
     'after', 'room', 'area', 'floor', 'size', 'case', 'blue', 'black', 'white', 'found', 'lost'

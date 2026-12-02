@@ -25,7 +25,7 @@
       "name": "Campus Security Admin",
       "email": "security@usiu.ac.ke",
       "studentId": "SEC-OFFICER-01",
-      "role": "Staff",
+      "role": "Admin",
       "salt": "a1b2c3d4e5f60718",
       "passwordHash": "b1341e13d758ad52e82ab3dfef9b97ce4afa3ef6cc77bba5653335185fac77197e1025ae6f711044c2846e4b5f9477a7af2a716cac7330b5b88067e11eca53e6",
       "createdAt": "2026-11-19T07:00:00.000Z"
