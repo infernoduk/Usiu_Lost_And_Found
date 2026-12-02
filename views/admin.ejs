@@ -128,7 +128,7 @@
     <div class="admin-section-head" style="display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;flex-wrap:wrap;">
       <div>
         <h2><%- icon('package', 18) %> All Reported Items (<%= items.length %>)</h2>
-        <p>Complete campus log with private reporter contact info and direct desk release controls.</p>
+        <p>Complete campus log with private reporter contact info, custody declaration, and direct desk release controls.</p>
       </div>
       <input
         type="search"
@@ -196,6 +196,12 @@
                     >
                       Direct Release
                     </button>
+                  <% } else if (item.status === 'claimed') { %>
+                    <form method="POST" action="/items/<%= item.id %>/reopen" style="display:inline;">
+                      <button type="submit" class="btn-clear" style="padding:0.4rem 0.75rem;font-size:0.78rem;color:#D97706;" onclick="return confirm('Re-open this claimed item back to active status?')">
+                        Reopen
+                      </button>
+                    </form>
                   <% } %>
                 </div>
 
@@ -207,6 +213,21 @@
                       Confirm ID &amp; Release
                     </button>
                   </form>
+
+                  <% if (!item.securityCustody || !item.securityCustody.isDeposited) { %>
+                    <form method="POST" action="/items/<%= item.id %>/security-handover" id="custody-<%= item.id %>" style="display:none;margin-top:0.65rem;padding:0.65rem;background:#F0F9FF;border:1px solid #BAE6FD;border-radius:8px;min-width:220px;">
+                      <select name="station" class="f-input" style="width:100%;padding:0.4rem 0.55rem;font-size:0.8rem;margin-bottom:0.4rem;">
+                        <option value="Administration Building – Main Security Control Room">Administration – Security Control</option>
+                        <option value="Library and Information Center – Security Desk">Library – Security Desk</option>
+                        <option value="Freida Brown Student Center – Reception Desk">Freida Brown Center Desk</option>
+                        <option value="Main Gate Security Office">Main Gate Security Office</option>
+                      </select>
+                      <input type="text" name="officer" class="f-input" style="width:100%;padding:0.4rem 0.55rem;font-size:0.8rem;margin-bottom:0.45rem;" placeholder="Officer name (optional)" />
+                      <button type="submit" class="btn-hero-found" style="width:100%;justify-content:center;padding:0.45rem;font-size:0.78rem;">
+                        Confirm Custody
+                      </button>
+                    </form>
+                  <% } %>
                 <% } %>
               </td>
             </tr>

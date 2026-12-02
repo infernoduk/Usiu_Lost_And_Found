@@ -46,11 +46,8 @@
       <ul class="nav-menu">
         <li><a href="/" class="nav-link <%= page==='home' ? 'active' : '' %>">Home</a></li>
         <li><a href="/items" class="nav-link <%= page==='items' ? 'active' : '' %>">Browse Directory</a></li>
-        <li><a href="/#campus-zones" class="nav-link">Campus Zones</a></li>
         <li><a href="/items?filter=custody" class="nav-link" title="View items deposited at campus security" style="display:inline-flex;align-items:center;gap:0.35rem;"><%- icon('shield', 15) %> Security Desk</a></li>
-        <% if (currentUser) { %>
-          <li><a href="/my-reports" class="nav-link <%= page==='my-reports' ? 'active' : '' %>">My Reports</a></li>
-        <% } else { %>
+        <% if (!currentUser) { %>
           <li><a href="/#how-it-works" class="nav-link">How It Works</a></li>
         <% } %>
         <% if (isAdmin) { %>

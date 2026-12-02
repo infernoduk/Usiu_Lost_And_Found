@@ -97,7 +97,7 @@
       "contactName": "Lecturers Lounge",
       "contactEmail": "registry@usiu.ac.ke",
       "contactPhone": "0700 000 003",
-      "status": "claimed",
+      "status": "open",
       "image": "https://images.unsplash.com/photo-1762319007311-31597c44aad8?auto=format&fit=crop&w=900&q=80",
       "claims": [
         {
@@ -124,13 +124,20 @@
       "contactName": "Derrick Tuko",
       "contactEmail": "dtuko@usiu.ac.ke",
       "contactPhone": "0797628911",
-      "status": "open",
+      "status": "claimed",
       "image": "https://images.unsplash.com/photo-1512221684154-3a1f36dac982?auto=format&fit=crop&w=900&q=80",
       "claims": [],
       "securityCustody": {
-        "isDeposited": false
+        "isDeposited": true,
+        "station": "Administration Building – Main Security Control Room",
+        "officer": "Officer Kiprono",
+        "timestamp": "2026-12-02T17:38:52.899Z"
       },
-      "reportedAt": "2026-11-23T16:36:04.742Z"
+      "reportedAt": "2026-11-23T16:36:04.742Z",
+      "claimedAt": "2026-12-02T17:42:09.842Z",
+      "releasedBy": "Campus Security Admin",
+      "verifiedOwner": "David Kamau (USIU-662314)",
+      "releaseNotes": "Released directly at Campus Security Desk after ID verification."
     }
   ]
 }

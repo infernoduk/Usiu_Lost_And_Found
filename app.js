@@ -1,3 +1,11 @@
+/**
+ * CampusFind — USIU-Africa Lost & Found Management System
+ *
+ * Express server that powers the campus lost-and-found platform.
+ * Handles item reporting, smart matching, verified claims, and
+ * campus security custody tracking. Data is stored as JSON files.
+ */
+
 const express = require('express');
 const session = require('express-session');
 const path = require('path');
@@ -19,12 +27,14 @@ const PORT = process.env.PORT || 3000;
 const DATA_FILE = path.join(__dirname, 'data', 'items.json');
 const UPLOADS_DIR = path.join(__dirname, 'public', 'uploads');
 
-// ── Ensure uploads directory exists ───────────────────────────────────────────
+// Make sure the uploads folder exists before we try to write to it
 if (!fs.existsSync(UPLOADS_DIR)) {
   fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 }
 
-// ── Multer configuration (image uploads) ──────────────────────────────────────
+// Configure Multer for photo uploads.
+// Each uploaded file gets a UUID name to avoid collisions, and we
+// only accept common image formats up to 5 MB.
 const storage = multer.diskStorage({
   destination: (req, file, cb) => cb(null, UPLOADS_DIR),
   filename: (req, file, cb) => {
@@ -35,7 +45,7 @@ const storage = multer.diskStorage({
 
 const upload = multer({
   storage,
-  limits: { fileSize: 5 * 1024 * 1024 }, // 5 MB
+  limits: { fileSize: 5 * 1024 * 1024 },
   fileFilter: (req, file, cb) => {
     const allowed = /jpeg|jpg|png|gif|webp/;
     const ok = allowed.test(path.extname(file.originalname).toLowerCase()) &&
@@ -44,7 +54,7 @@ const upload = multer({
   }
 });
 
-// ── View Engine ───────────────────────────────────────────────────────────────
+// Set EJS as our templating engine
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 
@@ -52,6 +62,9 @@ app.set('views', path.join(__dirname, 'views'));
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
+
+// Session keeps users logged in for 7 days. The secret should be set via
+// the SESSION_SECRET environment variable in production.
 app.use(session({
   secret: process.env.SESSION_SECRET || 'usiu-campusfind-session-secret',
   resave: false,
@@ -59,11 +72,13 @@ app.use(session({
   cookie: {
     httpOnly: true,
     sameSite: 'lax',
-    maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
+    maxAge: 7 * 24 * 60 * 60 * 1000
   }
 }));
 
-// Expose safe currentUser object and SVG icon helper to all views
+// Run on every request: resolve the logged-in user (if any) and make
+// them available to all views. We strip out the salt and password hash
+// so they never reach the template layer.
 app.use((req, res, next) => {
   res.locals.icon = renderIcon;
   res.locals.currentUser = null;
@@ -81,6 +96,8 @@ app.use((req, res, next) => {
   next();
 });
 
+// Prevent open-redirect attacks: only allow same-app paths that start
+// with a single slash (reject // and /\ which could redirect elsewhere).
 function getSafeRedirect(target, fallback = '/my-reports') {
   if (typeof target === 'string' && target.startsWith('/') && !target.startsWith('//') && !target.startsWith('/\\')) {
     return target;
@@ -88,17 +105,22 @@ function getSafeRedirect(target, fallback = '/my-reports') {
   return fallback;
 }
 
+// Middleware: require a logged-in user. Redirects to login with a
+// 'next' parameter so we can send them back after sign-in.
 function requireAuth(req, res, next) {
   if (res.locals.currentUser) return next();
   const nextUrl = req.method === 'GET' ? req.originalUrl : '/items';
   return res.redirect(`/login?next=${encodeURIComponent(nextUrl)}&info=auth_required`);
 }
 
+// A user counts as an admin if their role is Staff/Admin, or they use
+// the official campus security email.
 function isAdminUser(user) {
   if (!user) return false;
   return user.role === 'Staff' || user.role === 'Admin' || (user.email && user.email.toLowerCase() === 'security@usiu.ac.ke');
 }
 
+// Middleware: require an admin. Shows a 403 message for non-admins.
 function requireAdmin(req, res, next) {
   if (!res.locals.currentUser) {
     return res.redirect(`/login?next=${encodeURIComponent(req.originalUrl)}&info=auth_required`);
@@ -109,6 +131,8 @@ function requireAdmin(req, res, next) {
   return next();
 }
 
+// Can this user modify this item? Yes if they're an admin, the original
+// reporter, or the contact email listed on the report.
 function canManageItem(user, item) {
   if (!user || !item) return false;
   if (isAdminUser(user)) return true;
@@ -116,12 +140,15 @@ function canManageItem(user, item) {
   return Boolean(item.contactEmail && item.contactEmail.toLowerCase() === user.email.toLowerCase());
 }
 
+// Generate a short, human-friendly collection passcode like "CF-4821".
 function generatePickupCode() {
   const num = Math.floor(1000 + Math.random() * 9000);
   return `CF-${num}`;
 }
 
-// ── Helpers ───────────────────────────────────────────────────────────────────
+// ── JSON data helpers ────────────────────────────────────────────────────────
+// We read/write items.json on every request. This is fine for a campus-scale
+// app; swap for a real database if traffic grows.
 function readData() {
   const raw = fs.readFileSync(DATA_FILE, 'utf8');
   return JSON.parse(raw);
@@ -139,6 +166,10 @@ function saveItems(items) {
   writeData({ items });
 }
 
+// ── Campus building zones ─────────────────────────────────────────────────────
+// Each zone maps one or more location keywords to a named USIU building.
+// The 'match' array lets us group free-text locations (e.g. "science lab")
+// into a single zone card on the home page.
 const CAMPUS_ZONES = [
   { id: 'chandaria', name: 'Chandaria School of Business', icon: 'briefcase', match: ['chandaria'] },
   { id: 'lillian-beam', name: 'Lillian K. Beam Building', icon: 'building', match: ['lillian', 'beam'] },
@@ -160,7 +191,7 @@ function itemMatchesZone(item, zoneDef) {
   return zoneDef.match.some(m => loc.includes(m));
 }
 
-// Group campus locations into major USIU building zones
+// Count lost/found/claimed items per zone for the campus recovery map.
 function getCampusZones(items) {
   return CAMPUS_ZONES.map(zone => {
     const zoneItems = items.filter(i => itemMatchesZone(i, zone));
@@ -182,12 +213,13 @@ const CATEGORIES = [
   'Keys', 'Stationery', 'Bags', 'Jewelry', 'Books', 'Other'
 ];
 
+// Dropdown list for the report form — all zones plus an "Other" option.
 const LOCATIONS = [
   ...CAMPUS_ZONES.map(z => z.name),
   'Other'
 ];
 
-// ── AUTH ROUTES ───────────────────────────────────────────────────────────────
+// ── Authentication routes (login, signup, logout, dashboard) ─────────────────
 
 // Sign In Form (GET)
 app.get('/login', (req, res) => {
@@ -312,7 +344,7 @@ app.get('/my-reports', requireAuth, (req, res) => {
   res.render('my-reports', { myItems });
 });
 
-// ── ROUTES ────────────────────────────────────────────────────────────────────
+// ── Public pages: home, browse, item detail, report form ──────────────────────
 
 function getHeroSlides() {
   try {
@@ -325,7 +357,7 @@ function getHeroSlides() {
       library: {
         kicker: 'USIU-Africa Main Library & Study Zones',
         title: "Lost something?\nLet's find it.",
-        description: 'CampusFind connects lost belongings with their owners—powered by smart algorithmic matching, campus security custody tracking, and instant notice generation.'
+        description: 'CampusFind connects lost belongings with their owners—powered by smart algorithmic matching and campus security custody tracking.'
       },
       'student 2': {
         kicker: 'Verified Campus Custody & Claims',
@@ -335,7 +367,7 @@ function getHeroSlides() {
       students: {
         kicker: 'Built for the USIU-Africa Community',
         title: 'Report, match,\nand reunite fast.',
-        description: 'Search live campus records by building zone, generate printable A4 QR noticeboard flyers, and get instant smart match alerts.'
+        description: 'Search live campus records by building zone and get instant smart match alerts.'
       }
     };
 
@@ -476,31 +508,6 @@ app.get('/items/:id', async (req, res) => {
   });
 });
 
-// Printable Noticeboard Poster Generator with Live QR Code
-app.get('/items/:id/poster', async (req, res) => {
-  const items = getItems();
-  const item = items.find(i => i.id === req.params.id);
-  if (!item) return res.status(404).render('404', { message: 'Item not found.' });
-
-  try {
-    const fullUrl = `${req.protocol}://${req.get('host')}/items/${item.id}`;
-    const qrDataUrl = await QRCode.toDataURL(fullUrl, {
-      width: 260,
-      margin: 1,
-      color: { dark: '#0D2B45', light: '#FFFFFF' }
-    });
-
-    res.render('poster', {
-      item,
-      qrDataUrl,
-      itemUrl: fullUrl
-    });
-  } catch (err) {
-    console.error('QR generation error:', err);
-    res.status(500).send('Error generating notice poster.');
-  }
-});
-
 // Report Form (GET)
 app.get('/report', requireAuth, (req, res) => {
   const user = res.locals.currentUser;
@@ -516,7 +523,8 @@ app.get('/report', requireAuth, (req, res) => {
   });
 });
 
-// Report Form (POST)
+// Submit a new lost or found item report. Validates all fields, handles
+// optional photo upload, and saves the item with status 'open'.
 app.post('/report', requireAuth, upload.single('image'), (req, res) => {
   const { type, category, title, description, location, date, contactName, contactEmail, contactPhone, imageUrl } = req.body;
   const errors = [];
@@ -572,7 +580,7 @@ app.post('/report', requireAuth, upload.single('image'), (req, res) => {
   res.redirect('/items/' + newItem.id + '?success=reported');
 });
 
-// ── Verification Claim Submission (POST) ──────────────────────────────────────
+// ── Claim submission (user submits ownership proof + gets a passcode) ────────
 app.post('/items/:id/claim-request', requireAuth, (req, res) => {
   const items = getItems();
   const idx = items.findIndex(i => i.id === req.params.id);
@@ -606,7 +614,7 @@ app.post('/items/:id/claim-request', requireAuth, (req, res) => {
   res.redirect(`/items/${req.params.id}?success=claim_submitted`);
 });
 
-// ── Review Claim Verification (Admin Release / Decline) ───────────────────────
+// ── Claim review (admin approves / declines ownership) ────────────────────────
 app.post('/items/:id/claim-review', requireAdmin, (req, res) => {
   const items = getItems();
   const itemIdx = items.findIndex(i => i.id === req.params.id);
@@ -642,7 +650,7 @@ app.post('/items/:id/claim-review', requireAdmin, (req, res) => {
   res.redirect(dest);
 });
 
-// ── Admin Security Desk Dashboard ─────────────────────────────────────────────
+// ── Admin security desk: dashboard and direct in-person release ──────────────
 app.get('/admin', requireAdmin, (req, res) => {
   const items = getItems();
   const sortedItems = [...items].sort((a, b) => new Date(b.reportedAt) - new Date(a.reportedAt));
@@ -692,11 +700,15 @@ app.post('/admin/items/:id/release', requireAdmin, (req, res) => {
   res.redirect('/admin?success=released');
 });
 
-// ── Official Campus Security Handover (POST) ──────────────────────────────────
+// ── Item management: custody handover, reopen, delete ─────────────────────────
 app.post('/items/:id/security-handover', requireAuth, (req, res) => {
   const items = getItems();
   const idx = items.findIndex(i => i.id === req.params.id);
   if (idx === -1) return res.status(404).json({ error: 'Item not found' });
+
+  if (!canManageItem(res.locals.currentUser, items[idx])) {
+    return res.status(403).render('404', { message: 'Only the item reporter or Campus Security Staff can log a security handover.' });
+  }
 
   const { station, officer } = req.body;
   items[idx].securityCustody = {
@@ -710,7 +722,8 @@ app.post('/items/:id/security-handover', requireAuth, (req, res) => {
   res.redirect(`/items/${req.params.id}?success=security_handover`);
 });
 
-// Reopen Item (POST)
+// Reopen a previously claimed/released item. Only the reporter or an
+// admin can do this. Clears the claimedAt and verifiedOwner fields.
 app.post('/items/:id/reopen', requireAuth, (req, res) => {
   const items = getItems();
   const idx = items.findIndex(i => i.id === req.params.id);
@@ -728,7 +741,8 @@ app.post('/items/:id/reopen', requireAuth, (req, res) => {
   res.redirect('/items/' + req.params.id);
 });
 
-// Delete Item (POST)
+// Delete an item report. Only the reporter or an admin can do this.
+// Also removes the uploaded image file if one exists.
 app.post('/items/:id/delete', requireAuth, (req, res) => {
   let items = getItems();
   const item = items.find(i => i.id === req.params.id);
@@ -749,6 +763,8 @@ app.post('/items/:id/delete', requireAuth, (req, res) => {
 });
 
 // Live Duplicate & Smart Match API (for /report dynamic prompt)
+// Live duplicate check — used by the report form to warn the user if a
+// similar item already exists before they submit.
 app.get('/api/check-duplicates', (req, res) => {
   const { title, category, type } = req.query;
   if (!title || title.length < 3) return res.json({ matches: [] });
@@ -767,12 +783,12 @@ app.get('/api/check-duplicates', (req, res) => {
   res.json({ matches });
 });
 
-// 404 Fallback
+// Catch-all for unmatched routes
 app.use((req, res) => {
   res.status(404).render('404', { message: 'Page not found.' });
 });
 
-// ── Server Start ──────────────────────────────────────────────────────────────
+// ── Start the server ──────────────────────────────────────────────────────────
 app.listen(PORT, () => {
   console.log(`USIU CampusFind running at http://localhost:${PORT}`);
 });

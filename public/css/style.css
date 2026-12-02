@@ -1643,6 +1643,22 @@ img { max-width: 100%; display: block; }
   margin: 0;
 }
 
+/* Stack the smart-matcher banner vertically on small screens so the
+   "View Security Drop-offs" button never overflows the viewport. */
+@media (max-width: 768px) {
+  .creative-banner {
+    flex-direction: column;
+    text-align: center;
+    padding: 1.6rem 1.4rem;
+    gap: 1.1rem;
+  }
+  .cb-actions { width: 100%; }
+  .cb-actions .btn-hero-found {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
 .zone-card:hover {
   border-color: var(--usiu-gold);
   background: var(--usiu-gold-light);
@@ -1883,6 +1899,12 @@ img { max-width: 100%; display: block; }
   .footer-inner { flex-direction: column; text-align: center; }
   .footer-links { flex-wrap: wrap; justify-content: center; gap: 1rem; }
   .ticker-content { display: none; }
+  /* Stack section headers (title + "view more" link) vertically on phones */
+  .section-head-flex {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.6rem;
+  }
 }
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -1935,23 +1957,6 @@ img { max-width: 100%; display: block; }
 .detail-status-pill.claimed { background: #DCFCE7; color: #15803D; }
 .detail-status-pill.custody { background: #E0F2FE; color: #0369A1; }
 .detail-status-pill.open    { background: #FEF3C7; color: #92400E; }
-
-.detail-poster-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.55rem 1.05rem;
-  border-radius: var(--radius-sm);
-  background: var(--usiu-blue);
-  color: #FFFFFF;
-  font-size: 0.84rem;
-  font-weight: 700;
-  transition: background 0.2s ease;
-}
-
-.detail-poster-btn:hover {
-  background: var(--usiu-blue-dark);
-}
 
 .detail-grid-modern {
   display: grid;

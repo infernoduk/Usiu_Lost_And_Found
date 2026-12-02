@@ -1,8 +1,14 @@
-// main.js – vanilla JS enhancements
+/**
+ * Client-side interactions for CampusFind.
+ *
+ * Handles the mobile navigation drawer, the home-page hero slideshow,
+ * auto-dismissing alert banners, default form dates, and the stat-count
+ * animation that runs when stats scroll into view.
+ */
 
 document.addEventListener('DOMContentLoaded', function () {
 
-  // ── Mobile nav toggle ──────────────────────────────────────────────────────
+  // ── Mobile navigation drawer ──────────────────────────────────────────────
   var toggle = document.getElementById('navToggle');
   var drawer = document.getElementById('navDrawer');
   var toggleLabel = toggle ? toggle.querySelector('.nav-toggle-label') : null;
@@ -45,7 +51,9 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  // ── Full-Width Hero Banner Slideshow ──────────────────────────────────────
+  // ── Hero banner slideshow (home page) ──────────────────────────────────────
+  // Auto-advances every 5 seconds, with manual controls, keyboard arrows,
+  // and touch swipe support. Pauses when the user hovers over it.
   var slideshow = document.getElementById('heroSlideshow');
   if (slideshow) {
     var slides = Array.prototype.slice.call(slideshow.querySelectorAll('.hero-slide'));
@@ -199,7 +207,7 @@ document.addEventListener('DOMContentLoaded', function () {
     startAutoPlay();
   }
 
-  // ── Auto-dismiss alerts after 7 seconds ───────────────────────────────────
+  // ── Auto-dismiss success/error alerts after 7 seconds ─────────────────────
   document.querySelectorAll('.alert').forEach(function (el) {
     if (el.style.display !== 'none') {
       setTimeout(function () {
@@ -210,19 +218,20 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   });
 
-  // ── Set date input default to today (report form) ─────────────────────────
+  // ── Default the report form's date input to today ─────────────────────────
   var dateInput = document.getElementById('date');
   if (dateInput && !dateInput.value) {
     var today = new Date().toISOString().slice(0, 10);
     dateInput.value = today;
   }
 
-  // ── Smooth card cursor ────────────────────────────────────────────────────
+  // ── Show a pointer cursor on item cards (they're clickable links) ────────
   document.querySelectorAll('.item-card').forEach(function (card) {
     card.style.cursor = 'pointer';
   });
 
-  // ── Animate stats on scroll ───────────────────────────────────────────────
+  // ── Animate stat counters when they scroll into view ──────────────────────
+  // Counts up from 0 to the target value over ~30 steps for a nice effect.
   var statNums = document.querySelectorAll('.stat-num');
   if (statNums.length > 0 && 'IntersectionObserver' in window) {
     var observer = new IntersectionObserver(function(entries) {
