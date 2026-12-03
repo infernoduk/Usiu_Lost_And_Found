@@ -18,7 +18,6 @@ staff, and visitors:
   a found report).
 - Submit **privacy-protected ownership claims** using a "secret proof" and receive a
   **collection passcode + QR collection pass**.
-- Generate **printable A4 QR noticeboard posters** for physical campus flyers.
 - Deposit found items into a modeled **Campus Security custody** workflow.
 - Administrators (Campus Security) verify claims and release items.
 
@@ -51,8 +50,9 @@ contact details private from the public while still exposing them to security ad
   packaging smell and should be removed.
 - Session secret falls back to a hard-coded string if `SESSION_SECRET` is not set
   (`app.js`, session setup).
-- `README.md` claims a "paginated card-grid", but **no pagination is actually implemented**
-  (see §5 notes). This is a documentation/implementation mismatch.
+- The directory is **not paginated**. `GET /items` renders every matching report at once.
+- A printable noticeboard poster is **not part of the running app**. `views/poster.ejs` was removed,
+  and `app.js` has no `/items/:id/poster` route. QR codes are used only for the collection pass.
 
 ---
 
@@ -69,9 +69,8 @@ contact details private from the public while still exposing them to security ad
 | F7 | **Collection passcode + QR collection pass** | On claim submission, a `CF-####` passcode is generated; the claimant sees a digital pass with a QR code. | A verifiable token to present at the security desk. |
 | F8 | **Admin Release & Custody Desk** | Admin dashboard listing pending claims (with the secret proof), full item registry with private reporter contacts, approve/decline actions, and direct desk release. | Human-in-the-loop verification (Campus Security). |
 | F9 | **Campus Security custody tracking** | Reporters/admins can "log handover" of an item to a security station; custody state is shown on cards and detail pages. | Models the real-world deposit of found items at security. |
-| F10 | **Printable A4 QR notice poster** | Server generates a print-ready poster with a live QR code linking to the item page, plus six tear-off contact strips. | Bridges the digital system to physical noticeboards. |
-| F11 | **My Reports dashboard** | Per-user list of items they reported, with links to view, manage, and print posters. | Self-service management. |
-| F12 | **Detail-view success/error banners** | Query-string driven flash messages on the item detail page (submitted, claimed, claim reviewed, handover, etc.). | Basic user feedback without a flash-message library. |
+| F10 | **My Reports dashboard** | Per-user list of items they reported, with links to open and manage each report. | Self-service management. |
+| F11 | **Detail-view success/error banners** | Query-string driven flash messages on the item detail page (submitted, claimed, claim reviewed, handover, etc.). | Basic user feedback without a flash-message library. |
 
 ---
 
@@ -103,12 +102,12 @@ JSON endpoint is `GET /api/check-duplicates` (used by the report form's live mat
 
 ### 3.2 Component responsibilities
 - **`app.js`** — the entire backend: configuration, middleware, helpers, campus-zone model,
-  constants, and all route handlers. It is the single largest file (~778 lines).
+  constants, and all route handlers. It is the single largest source file (about 790 lines).
 - **`utils/auth.js`** — user persistence and crypto (hashing/verification).
 - **`utils/matcher.js`** — pure functions for similarity and match finding.
 - **`utils/icons.js`** — `renderIcon(name, size, className)` returns inline SVG strings.
 - **`views/partials/header.ejs` / `footer.ejs`** — shared chrome (navbar, mobile drawer, footer,
-  script include). Every page includes them (the poster is standalone).
+  script include). Every page includes them.
 - **`views/*.ejs`** — page templates. Several contain **inline `<script>`** for page-specific JS.
 - **`public/js/main.js`** — global vanilla JS: mobile nav, hero slideshow, alert auto-dismiss,
   date defaulting, stat count-up animation.
@@ -247,7 +246,7 @@ applies filters sequentially:
 `#visibleCount`. This is purely cosmetic filtering over the already-rendered set (the server is not
 re-queried).
 
-> Note: **No pagination** exists despite the README claim — all matching items render at once.
+> Note: there is **no pagination**. Every matching item is rendered in one response.
 
 ---
 
@@ -366,37 +365,19 @@ The "Log Handover to Security Desk" action is shown only to users who `canManage
 
 ---
 
-### F10 — Printable A4 QR notice poster
-**What it does:** renders a print-optimised poster for noticeboards with a live QR code.
-
-**Files:** `app.js` (`GET /items/:id/poster`), `views/poster.ejs` (standalone document, own inline
-CSS, uses the `icon()` helper).
-
-**Key logic:**
-- Builds an absolute item URL `"<protocol>://<host>/items/<id>"` and generates a QR data URL via
-  `QRCode.toDataURL(fullUrl, { width: 260, color: { dark: '#0D2B45' } })`.
-- Renders a poster with a USIU-branded header, a red "LOST" or gold "FOUND" banner, item details,
-  the QR box, a security reminder, and **six tear-off contact strips** (vertical writing mode).
-- `@media print` hides the on-screen print controls and removes shadows for clean printing.
-
-> Note: the QR encodes the **public item URL**, so scanning it opens the item page where a signed-in
-> user can submit a claim — the poster itself does not embed the passcode flow.
-
----
-
-### F11 — My Reports dashboard
+### F10 — My Reports dashboard
 **What it does:** lists the signed-in user's own reports.
 
 **Files:** `app.js` (`GET /my-reports`, `requireAuth`), `views/my-reports.ejs`.
 
 **Key logic:** filters items where `item.userId === user.id` **or**
 `item.contactEmail === user.email` (case-insensitive), sorts by `reportedAt` desc, and renders a card
-grid with links to the item and to its printable poster. This dual condition lets a user manage items
-reported under their email on other devices/accounts.
+grid with a link to each item. This dual condition lets a user see items reported under their email
+even when `userId` was not stored on the record.
 
 ---
 
-### F12 — Item detail, permissions & flash feedback
+### F11 — Item detail, permissions & flash feedback
 **What it does:** the single-item view with matching, permissions, and status messages.
 
 **Files:** `app.js` (`GET /items/:id`), `views/item-detail.ejs`.
@@ -417,7 +398,7 @@ reported under their email on other devices/accounts.
 
 ---
 
-### F13 — Global frontend behaviour (`public/js/main.js`)
+### F12 — Global frontend behaviour (`public/js/main.js`)
 **What it does:** shared client-side enhancements loaded on every page.
 
 - **Mobile nav drawer** — toggles `#navDrawer` / `#navToggle`, closes on link click, outside click,
@@ -430,12 +411,12 @@ reported under their email on other devices/accounts.
 - **Date default** — sets `#date` (report form) to today if empty.
 - **Stat count-up** — `.stat-num` values animate from 0 using an `IntersectionObserver`.
 
-### F14 — Icons (`utils/icons.js`)
+### F13 — Icons (`utils/icons.js`)
 `renderIcon(name, size=16, className='')` returns an inline `<svg>` string from an `ICON_PATHS` map
 (~35 icons), styled with `stroke="currentColor"`, a `package` fallback, and `flex-shrink:0`. Exposed
 to every view as the `icon(...)` locals helper, so templates never use emoji.
 
-### F15 — Data layer & home dashboard
+### F14 — Data layer & home dashboard
 - **Persistence helpers (`app.js`):** `readData()`, `writeData()`, `getItems()`, `saveItems()` —
   synchronous `fs.readFileSync` / `writeFileSync` on `data/items.json`. Every write rewrites the whole
   file.
@@ -500,17 +481,17 @@ salt, passwordHash, createdAt
 - No rate limiting / brute-force protection on `/login`.
 - Secret proofs and passwords are stored in a **plaintext JSON file** on disk.
 - Secret session fallback string if `SESSION_SECRET` is unset.
-- **XSS caution:** `views/poster.ejs` renders `itemUrl` and item fields via `<%= %>` (escaped); the
-  detail page's feedback script uses `textContent` (safe). Item-title injection into the report-form
-  live-match list uses template literals with `${m.item.title}` inside `innerHTML` — item data
-  originates from user input, so this is a potential stored-XSS vector worth hardening.
+- **XSS caution:** the detail page's feedback script uses `textContent` (safe). Item-title injection
+  into the report-form live-match list uses template literals with `${m.item.title}` inside
+  `innerHTML` — item data originates from user input, so this is a potential stored-XSS vector worth
+  hardening.
 
 ---
 
 ## 7. Known Gaps / Things That Are Unclear or Incomplete
 
-1. **README vs. reality:** "paginated card-grid" is stated but **no pagination** is implemented;
-   `items.ejs` renders every match.
+1. **No pagination:** `items.ejs` renders every matching report in one page. Fine for the seed data;
+   a larger directory would need paging or a database query.
 2. **Schema drift:** seed items use older fields (no `userId`/`securityCustody`); the app tolerates
    this via fallbacks, but data is not uniform.
 3. **`getHeroSlides`** couples hero imagery to the user-upload folder — uploaded item photos can leak
@@ -545,8 +526,7 @@ salt, passwordHash, createdAt
 | `views/report.ejs` | Lost/Found report form + file/URL preview + live duplicate check |
 | `views/my-reports.ejs` | User's own reports |
 | `views/admin.ejs` | Security admin: stats, pending claims, registry, direct release |
-| `views/login.ejs` / `views/signup.ejs` | Auth forms (+ demo credentials box) |
-| `views/poster.ejs` | Printable A4 QR notice poster (standalone) |
+| `views/login.ejs` / `views/signup.ejs` | Auth forms (login page includes a demo-credentials box) |
 | `views/404.ejs` | Not-found / restricted-access page |
 | `public/js/main.js` | Global vanilla JS (nav, slideshow, alerts, animations) |
 | `public/css/style.css` | USIU brand design system & responsive layout |
